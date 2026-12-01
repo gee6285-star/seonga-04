@@ -122,6 +122,55 @@
   td{padding:4px 0;border-bottom:1px solid var(--line)} td:last-child{text-align:right;color:var(--ink)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* v3: 누구랑 · 장소 카드 · 돗자리 · 끝맺음 · 성향 결과 */
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+  .who button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:18px;cursor:pointer;
+              background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--ink);font-family:var(--display);font-size:18px;transition:transform .1s,background .2s}
+  .who button:active{transform:scale(.97);background:rgba(255,233,138,.15)}
+  .who button span{font-size:34px;line-height:1}
+  .deck{position:relative;height:370px;margin-top:2px}
+  .card{position:absolute;inset:0;border-radius:26px;overflow:hidden;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.35);
+        transform-origin:50% 95%;will-change:transform;cursor:grab}
+  .card.back{transform:scale(.93) translateY(16px);opacity:.7;pointer-events:none;transition:transform .3s,opacity .3s}
+  .card .st{position:absolute;line-height:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25));animation:bob 3s ease-in-out infinite}
+  .card .st:nth-child(2n){animation-delay:-1.4s}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  .card .ground{position:absolute;left:-15%;right:-15%;top:56%;height:40%;border-radius:50% 50% 0 0}
+  .card .txt{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 20px;background:linear-gradient(transparent,rgba(0,0,0,.6) 45%)}
+  .card .txt b{font-family:var(--display);font-weight:400;font-size:27px;display:block;margin-bottom:2px}
+  .card .txt span{color:#e6efe6;font-size:15px}
+  .stamp{position:absolute;top:24px;padding:6px 14px;border:3px solid;border-radius:12px;font-family:var(--display);font-size:24px;opacity:0;pointer-events:none}
+  .stamp.yes{left:20px;color:#a4f5a4;border-color:#a4f5a4;transform:rotate(-12deg)}
+  .stamp.no{right:20px;color:#ffb6a6;border-color:#ffb6a6;transform:rotate(12deg)}
+  .vote{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:16px}
+  .vote button{width:62px;height:62px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:26px;cursor:pointer;color:var(--ink)}
+  .vote button.y{background:rgba(143,214,148,.2)}
+  .vote .count{color:var(--sub);font-size:13px;min-width:54px;text-align:center}
+  .seat{height:340px}
+  .ends{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+  .ends button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 6px;border-radius:18px;cursor:pointer;
+               background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px}
+  .ends button span{font-size:38px;line-height:1}
+  .persona{position:relative;border-radius:24px;padding:22px 20px 18px;margin:4px 0 12px;text-align:center;
+           background:linear-gradient(160deg,rgba(255,233,138,.18),rgba(143,214,148,.08) 60%,rgba(10,26,19,.6));border:1px solid rgba(255,233,138,.3);
+           animation:up .6s cubic-bezier(.2,.9,.3,1.2) both}
+  .persona .em{font-size:58px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,233,138,.45))}
+  .persona h2{font-family:var(--display);font-weight:400;font-size:27px;margin:8px 0 4px;text-wrap:balance}
+  .persona p{color:var(--sub);margin:0;font-size:14.5px}
+  .axis2{display:grid;grid-template-columns:66px 1fr 66px;align-items:center;gap:8px;font-size:12.5px;margin-top:10px;color:var(--sub)}
+  .axis2 .tr{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.08)}
+  .axis2 .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.25)}
+  .axis2 .dot{position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--glow);
+              box-shadow:0 0 10px rgba(255,233,138,.6);transition:left 1s .3s cubic-bezier(.2,.8,.2,1)}
+  .axis2 span:last-child{text-align:right}
+  .axis2 .hi{color:var(--ink)}
+  ol.course{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:c}
+  ol.course li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+  ol.course li::before{counter-increment:c;content:counter(c);width:28px;height:28px;border-radius:50%;background:var(--accent);color:#22300f;
+                       font-family:var(--display);display:flex;align-items:center;justify-content:center;font-size:15px}
+  ol.course b{display:block;font-size:15.5px;font-weight:700}
+  ol.course small{color:var(--sub);font-size:12.5px}
+  .exit{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
 </style>
 </head>
 <body>
@@ -133,7 +182,7 @@
 <canvas id="fx"></canvas>
 <script>
 /* ──────────────────────────────────────────────────────────────
-   숲으로 들어가기 v2 — 마음 날씨 · 숲길 · 반딧불 · 새 노래 (+ 보너스 엄지 맥박)
+   숲으로 들어가기 v3 — 누구랑 · 마음 날씨 · 장소 카드 · 돗자리 자리 · 반딧불 · 끝맺음 (+ 보너스 엄지 맥박)
    측정값은 이 기기의 localStorage에만 저장한다.
    ※ THR 기준값은 모두 가정값. 실제 기록이 쌓이면 다시 맞춰야 한다.
    ────────────────────────────────────────────────────────────── */
@@ -246,9 +295,9 @@ function frame(t) { drawBg(t); drawFx(); requestAnimationFrame(frame); }
 /* ── 흐름 ── */
 const stage = $('#stage'), hd = $('#hd');
 let S, cur = -1, cleanup = null;
-const fresh = mode => { S = { mode, at: new Date().toISOString(), mood: null, trace: null, rt: null, span: null, ppg: null }; };
-const STEPS = [stepMood, stepTrace, stepFirefly, stepBirds, stepBonus];
-const KEYS = ['mood', 'trace', 'firefly', 'birds', 'bonus'];
+const fresh = (mode, who) => { S = { mode, who, at: new Date().toISOString(), hour: new Date().getHours(), mood: null, cards: null, seat: null, rt: null, ending: null, ppg: null }; };
+const STEPS = [stepMood, stepCards, stepSeat, stepFirefly, stepEnding];
+const KEYS = ['mood', 'trace', 'birds', 'firefly', 'bonus'];
 function swap(fn) {
   if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
   stage.classList.add('out');
@@ -265,26 +314,25 @@ function go(i) {
 const next = () => go(cur + 1);
 $('#skip').onclick = next;
 
-/* ── 시작 ── */
+/* ── 시작: 누구랑 왔는지 고르면 바로 시작 ── */
+const WHO = [['solo', '🙋', '혼자'], ['pair', '👫', '둘이'], ['kids', '👨‍👩‍👧', '아이랑'], ['group', '👯', '여럿이']];
 function intro() {
   hd.classList.add('hide'); setSky('intro');
   const d = loadAll(), hasIn = !!d.in;
   swap(() => {
     stage.innerHTML = `
-      <p class="eyebrow">서울숲 · 걷기 전 40초</p>
+      <p class="eyebrow">서울숲 · 걷기 전 30초</p>
       <h1 class="title-big">숲으로<br>들어가기</h1>
-      <p class="sub">짧은 놀이 네 개로 지금 마음과 몸을 읽고,<br>오늘 걷기 좋은 숲길을 골라 드려요.</p>
-      <div class="chips"><span class="chip">🌦 마음 날씨</span><span class="chip">〰 숲길 긋기</span><span class="chip">✨ 반딧불</span><span class="chip">🐦 새 노래</span></div>
-      <div class="stack">
-        <button class="btn" id="bIn">시작하기</button>
-        ${hasIn ? `<button class="btn ghost" id="bOut">나가는 길에 한 번 더 · 회복 비교</button>` : ''}
-      </div>
+      <p class="sub">짧은 놀이로 오늘의 산책 취향을 알아보고<br>나에게 맞는 서울숲 길을 이어 드려요.</p>
+      <p class="fine" style="margin:0 0 8px">누구랑 왔어요? 누르면 바로 시작해요</p>
+      <div class="who">${WHO.map(([k, e, t]) => `<button data-w="${k}"><span>${e}</span>${t}</button>`).join('')}</div>
+      ${hasIn ? `<button class="btn ghost" id="bOut">나가는 길에 한 번 더 · 회복 비교</button>` : ''}
       <button class="link" id="bNo">놀이 없이 코스만 볼래요</button>
-      <p class="fine" style="text-align:center;margin-top:18px">시험판 · 진단이 아니에요 · 기록은 이 폰에만 남아요
+      <p class="fine" style="text-align:center;margin-top:14px">시험판 · 진단이 아니에요 · 기록은 이 폰에만 남아요
         ${hasIn || d.out ? `<br><button class="link" id="bClr" style="display:inline;margin:4px 0 0">저장된 기록 지우기</button>` : ''}</p>`;
-    $('#bIn').onclick = () => { audio(); fresh('in'); go(0); };
-    if (hasIn) $('#bOut').onclick = () => { audio(); fresh('out'); go(0); };
-    $('#bNo').onclick = () => { fresh('in'); S.skippedAll = true; cur = 4; swap(showResult); };
+    document.querySelectorAll('.who button').forEach(b => b.onclick = () => { audio(); chime(740); fresh('in', b.dataset.w); go(0); });
+    if (hasIn) $('#bOut').onclick = () => { audio(); fresh('out', d.in.who || 'solo'); go(0); };
+    $('#bNo').onclick = () => { fresh('in', 'solo'); S.skippedAll = true; cur = 5; swap(showResult); };
     const c = $('#bClr'); if (c) c.onclick = () => { if (c.dataset.sure) { clearAll(); intro(); } else { c.dataset.sure = 1; c.textContent = '한 번 더 누르면 지워져요'; } };
   });
 }
@@ -422,70 +470,169 @@ function stepMood() {
   };
 }
 
-/* ── ② 숲길 긋기: 벗어남 · 손 떨림 · 멈칫 ── */
-function stepTrace() {
+/* ── ② 장소 카드: 좋아/별로로 넘기며 여섯 가지 취향을 읽는다 ──
+   a = 이 장면이 각 축에서 어느 쪽인지(−1~1, 분석가가 정한 값)
+   social 조용↔북적 · active 느긋↔활발 · novel 익숙↔새로움 · show 자연↔구경거리 · open 숨은↔트인 · sun 그늘↔햇볕 */
+const CARDS = [
+  { id: 'lake',   t: '호숫가 벤치',      d: '물멍하며 한참 앉아 있기',      bg: ['#7cc3e3', '#2f7397'], gr: '#3f8f5a', st: [['🦢', 50, 40, 70], ['🪷', 20, 58, 34], ['🌿', 80, 30, 34], ['💧', 72, 60, 26]],
+    a: { social: -.2, active: -.7, novel: -.1, show: -.7, open: .3, sun: 0 } },
+  { id: 'deep',   t: '깊은 숲 오솔길',    d: '나뭇잎 소리만 들리는 길',      bg: ['#2f5a3c', '#132a1d'], gr: '#20412b', st: [['🌲', 22, 30, 64], ['🌲', 74, 26, 72], ['🍄', 52, 62, 32], ['🐿️', 40, 44, 38]],
+    a: { social: -.9, active: .1, novel: .4, show: -.8, open: -.9, sun: -.8 } },
+  { id: 'stage',  t: '야외무대 버스킹',   d: '음악 듣고 사람 구경하기',      bg: ['#ff9f7a', '#7b4aa8'], gr: '#5c8f4a', st: [['🎸', 50, 34, 66], ['🎶', 22, 22, 36], ['👏', 78, 50, 38], ['🎤', 28, 56, 34]],
+    a: { social: .9, active: 0, novel: .2, show: .9, open: .4, sun: .3 } },
+  { id: 'skate',  t: '스케이트파크',      d: '바퀴 소리, 땀나는 재미',        bg: ['#ffd36b', '#ef7f4a'], gr: '#8f8f8f', st: [['🛹', 50, 40, 70], ['💨', 22, 34, 36], ['⚡', 80, 24, 34], ['🧢', 74, 58, 32]],
+    a: { social: .5, active: .9, novel: .3, show: .5, open: .5, sun: .5 } },
+  { id: 'lawn',   t: '넓은 잔디 피크닉',  d: '돗자리 펴고 햇볕 쬐기',        bg: ['#8fd3ff', '#cfeeff'], gr: '#6fbf5a', st: [['🧺', 48, 54, 64], ['☀️', 78, 18, 48], ['🍙', 24, 62, 32], ['🪁', 26, 24, 40]],
+    a: { social: .4, active: -.6, novel: -.4, show: -.3, open: .9, sun: .9 } },
+  { id: 'wet',    t: '습지 나무데크',     d: '처음 보는 새, 바스락 갈대밭',  bg: ['#b7d7c8', '#5f8f86'], gr: '#7a8f55', st: [['🦆', 52, 46, 62], ['🌾', 20, 34, 52], ['🌾', 82, 38, 48], ['🔭', 70, 18, 32]],
+    a: { social: -.6, active: .3, novel: .9, show: -.4, open: .2, sun: .1 } },
+  { id: 'run',    t: '크게 한 바퀴 빠른 걷기', d: '숨 차게, 머리 비우며',     bg: ['#9be0b0', '#3f9f78'], gr: '#c9b48a', st: [['👟', 50, 44, 66], ['💨', 24, 36, 38], ['❤️‍🔥', 78, 24, 36], ['🌳', 80, 56, 40]],
+    a: { social: -.2, active: .9, novel: -.2, show: -.6, open: .3, sun: .2 } },
+  { id: 'cafe',   t: '성수동 카페 골목',  d: '산책 끝나고 북적한 골목으로',  bg: ['#f2c8a0', '#8a5a44'], gr: '#6b4a3a', st: [['☕', 48, 40, 66], ['🥐', 22, 58, 36], ['🛍️', 78, 30, 38], ['✨', 74, 60, 28]],
+    a: { social: .8, active: -.3, novel: .5, show: .7, open: 0, sun: 0 } },
+];
+function stepCards() {
   stage.innerHTML = `
-    <h1>숲길을 그어 주세요</h1>
-    <p class="sub">빛나는 점에서 시작해 나무까지, 길 가운데를 따라가요.</p>
-    <div class="box" style="height:300px"><canvas id="cv"></canvas></div>
-    <div class="msg" id="hint">　</div>`;
-  const cv = $('#cv'), hint = $('#hint'), d = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    <h1>끌리는 곳은?</h1>
+    <p class="sub">오른쪽으로 밀면 좋아, 왼쪽은 별로. 고민 말고 빠르게!</p>
+    <div class="deck" id="deck"></div>
+    <div class="vote"><button id="vN" aria-label="별로">✕</button><span class="count" id="cnt">1 / ${CARDS.length}</span><button class="y" id="vY" aria-label="좋아">💚</button></div>`;
+  const deck = $('#deck'), cnt = $('#cnt'), out = [];
+  const order = [...CARDS].sort(() => Math.random() - .5);   // 순서 효과 줄이기
+  let i = 0, top = null, shown = 0, busy = false;
+  const cardHTML = c => `<div class="card" style="background:linear-gradient(170deg,${c.bg[0]},${c.bg[1]})">
+      <div class="ground" style="background:${c.gr}"></div>
+      ${c.st.map(([e, x, y, s]) => `<span class="st" style="left:${x}%;top:${y}%;font-size:${s}px;margin:-${s / 2}px 0 0 -${s / 2}px">${e}</span>`).join('')}
+      <div class="txt"><b>${c.t}</b><span>${c.d}</span></div>
+      <div class="stamp yes">좋아</div><div class="stamp no">별로</div></div>`;
+  function render() {
+    deck.innerHTML = (order[i + 1] ? cardHTML(order[i + 1]).replace('class="card"', 'class="card back"') : '') + (order[i] ? cardHTML(order[i]) : '');
+    top = deck.lastElementChild; shown = performance.now(); busy = false;
+    cnt.textContent = `${Math.min(i + 1, order.length)} / ${order.length}`;
+    if (top && order[i]) bind(top);
+  }
+  function bind(el) {
+    let sx = 0, dx = 0, drag = false;
+    const yes = el.querySelector('.yes'), no = el.querySelector('.no');
+    el.onpointerdown = e => { if (busy) return; drag = true; sx = e.clientX; dx = 0; el.style.transition = 'none'; try { el.setPointerCapture(e.pointerId); } catch (_) {} };
+    el.onpointermove = e => { if (!drag) return; dx = e.clientX - sx; el.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
+      yes.style.opacity = clamp(dx / 90); no.style.opacity = clamp(-dx / 90); };
+    el.onpointerup = el.onpointercancel = () => { if (!drag) return; drag = false;
+      if (Math.abs(dx) > 80) decide(dx > 0); else { el.style.transition = 'transform .3s'; el.style.transform = ''; yes.style.opacity = no.style.opacity = 0; } };
+  }
+  function decide(like) {
+    if (busy || !top || !order[i]) return; busy = true;
+    const c = order[i], el = top, r = el.getBoundingClientRect();
+    out.push({ id: c.id, like, ms: Math.round(performance.now() - shown) });
+    el.querySelector(like ? '.yes' : '.no').style.opacity = 1;
+    el.style.transition = 'transform .38s ease-in, opacity .38s'; el.style.transform = `translateX(${like ? 130 : -130}%) rotate(${like ? 24 : -24}deg)`; el.style.opacity = 0;
+    if (like) { burst(r.left + r.width * .75, r.top + r.height * .35, { n: 14, colors: ['#8fd694', '#c4f2a8', '#ffe98a'] }); tone(660 + i * 40, { glide: 1.25, vol: .14 }); buzz(8); }
+    else tone(300, { type: 'triangle', glide: .85, vol: .08 });
+    const back = deck.querySelector('.back'); if (back) { back.style.transform = 'none'; back.style.opacity = 1; }
+    i++;
+    setTimeout(() => { if (i < order.length) render(); else finish(); }, 330);
+  }
+  function finish() {
+    S.cards = out; deck.innerHTML = `<div class="msg" style="padding-top:140px;font-size:20px">취향 파악 완료 ✓</div>`; chord();
+    setTimeout(next, 650);
+  }
+  $('#vY').onclick = () => decide(true); $('#vN').onclick = () => decide(false);
+  const key = e => { if (e.key === 'ArrowRight') decide(true); if (e.key === 'ArrowLeft') decide(false); };
+  addEventListener('keydown', key); cleanup = () => removeEventListener('keydown', key);
+  render();
+}
+
+/* ── ③ 돗자리 자리: 사람과 얼마나 떨어져 앉는지(개인 공간) · 트인 곳/숨은 곳 ── */
+function stepSeat() {
+  stage.innerHTML = `
+    <h1>돗자리, 어디에 펼까요?</h1>
+    <p class="sub">마음에 드는 자리를 톡. 다시 누르면 옮길 수 있어요.</p>
+    <div class="box seat" id="seat"><canvas id="sc"></canvas></div>
+    <div class="msg" id="sm">　</div>`;
+  const box = $('#seat'), cv = $('#sc'), sm = $('#sm'), d = devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
   cv.width = W * d; cv.height = H * d; const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
-  const N = 240, M = 36, HALF = 18, ph = Math.random() * 6.28, fq = .85 + Math.random() * .3, P = [];
-  for (let i = 0; i < N; i++) { const u = i / (N - 1); P.push({ x: M + (W - 2 * M) * u, y: H / 2 + H * .27 * Math.sin(ph + fq * 6.283 * u) }); }
-  const near = (px, py, a = 0, b = N - 1) => { let bi = a, bd = 1e9; for (let i = a; i <= b; i++) { const q = (P[i].x - px) ** 2 + (P[i].y - py) ** 2; if (q < bd) { bd = q; bi = i; } } return [bi, Math.sqrt(bd)]; };
-  let started = false, down = false, done = false, prog = 0, lifts = 0, raf = 0; const samples = [];
-  const path = (a, b) => { x.beginPath(); x.moveTo(P[a].x, P[a].y); for (let i = a + 1; i <= b; i++) x.lineTo(P[i].x, P[i].y); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const COLS = ['#ff8a80', '#ffd36b', '#8fd3ff', '#c39bff', '#ffb3d1', '#9ef0b0', '#ffffff'];
+  const people = [];
+  for (let k = 0; k < 26; k++) people.push({ x: rnd(.06, .46) * W, y: rnd(.22, .42) * H, c: COLS[k % 7], p: Math.random() * 6, s: 1 });   // 무대 앞 사람들
+  [[.42, .6], [.24, .64], [.5, .5]].forEach(([gx, gy], g) => { for (let k = 0; k < 2 + g % 2; k++) people.push({ x: (gx + rnd(-.03, .03)) * W, y: (gy + rnd(-.03, .03)) * H, c: COLS[(g * 3 + k) % 7], p: Math.random() * 6, s: .4 }); });
+  people.push({ x: .62 * W, y: .3 * H, c: COLS[2], p: 1, s: .3 });
+  const trees = [];
+  for (let k = 0; k < 34; k++) { const tx = rnd(.7, 1.05), ty = rnd(-.05, .8); trees.push({ x: tx * W, y: ty * H, r: rnd(16, 26), c: tx > .82 ? '#1d4a2c' : '#2f6b3a' }); }
+  for (let k = 0; k < 4; k++) trees.push({ x: rnd(.08, .55) * W, y: rnd(.48, .7) * H, r: rnd(12, 16), c: '#3d7a45' });
+  trees.sort((a, b) => a.y - b.y);
+  let mat = null, timer = 0, raf = 0, drop = 0;
+  const inLake = (px, py) => ((px / W - .18) / .3) ** 2 + ((py / H - 1.02) / .24) ** 2 < 1;
+  const zoneAt = (px, py) => {
+    if (inLake(px, py)) return 'water';
+    const nx = px / W, ny = py / H;
+    if (((nx - .18) / .38) ** 2 + ((ny - 1.02) / .34) ** 2 < 1) return 'shore';
+    if (nx > .82 && ny < .82) return 'forest';
+    if (nx > .66 && ny < .86) return 'edge';
+    if (ny < .45 && nx < .5) return 'crowd';
+    return 'lawn';
+  };
+  const LABEL = { crowd: '무대 앞 · 북적북적 명당', lawn: '잔디 한가운데 · 탁 트인 햇볕 자리', edge: '숲 가장자리 · 보이면서 아늑한 자리',
+                  forest: '숲 안쪽 · 나만의 은신처', shore: '물가 · 물멍 자리', water: '거긴 호수예요! 🦆' };
   function draw(t) {
-    x.clearRect(0, 0, W, H); x.lineCap = x.lineJoin = 'round';
-    path(0, N - 1); x.strokeStyle = 'rgba(143,214,148,.14)'; x.lineWidth = HALF * 2; x.stroke();
-    path(0, N - 1); x.setLineDash([2, 9]); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; x.stroke(); x.setLineDash([]);
-    if (prog > 0) { path(0, prog); x.shadowColor = '#ffe98a'; x.shadowBlur = 16; x.strokeStyle = 'rgba(255,233,138,.85)'; x.lineWidth = 6; x.stroke(); x.shadowBlur = 0; }
-    const s = P[0], e = P[N - 1], pul = 1 + .25 * Math.sin(t * .006);
-    if (!started) { x.fillStyle = 'rgba(255,233,138,.25)'; x.beginPath(); x.arc(s.x, s.y, 22 * pul, 0, 7); x.fill(); }
-    x.fillStyle = '#ffe98a'; x.beginPath(); x.arc(s.x, s.y, 8, 0, 7); x.fill();
-    x.font = '30px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🌳', e.x, e.y - 4);
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5fa357'); g.addColorStop(1, '#4b8f48'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(232,214,170,.75)'; x.lineWidth = 14; x.lineCap = 'round'; x.beginPath();   // 산책길
+    x.moveTo(-10, H * .47); x.bezierCurveTo(W * .3, H * .44, W * .45, H * .78, W * .66, H * .92); x.stroke();
+    x.fillStyle = '#4aa3d8'; x.beginPath(); x.ellipse(W * .18, H * 1.02, W * .3, H * .24, 0, 0, 7); x.fill();                 // 호수
+    x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2;
+    for (let k = 0; k < 3; k++) { x.beginPath(); x.arc(W * (.1 + k * .09), H * (.9 + (k % 2) * .04), 8 + 3 * Math.sin(t * .002 + k), Math.PI * 1.1, Math.PI * 1.9); x.stroke(); }
+    x.font = '18px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🦆', W * (.22 + .03 * Math.sin(t * .0007)), H * .92);
+    x.fillStyle = '#7a5a3a'; x.fillRect(W * .07, H * .04, W * .3, H * .13); x.fillStyle = '#ffcf6b'; x.fillRect(W * .09, H * .06, W * .26, H * .09);   // 무대
+    x.fillStyle = '#5a3a20'; x.font = '12px sans-serif'; x.fillText('야외무대', W * .22, H * .105);
+    x.font = '14px serif'; x.fillText('🎶', W * (.4 + .02 * Math.sin(t * .003)), H * (.08 - .02 * Math.abs(Math.sin(t * .003))));
+    for (const p of people) { const by = Math.abs(Math.sin(t * .006 * (p.s + .3) + p.p)) * 3 * p.s;                              // 사람들
+      x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(p.x, p.y + 6, 6, 2.5, 0, 0, 7); x.fill();
+      x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y - by, 6, 0, 7); x.fill(); x.fillStyle = '#ffe0c2'; x.beginPath(); x.arc(p.x, p.y - by - 7, 3.6, 0, 7); x.fill(); }
+    for (const tr of trees) { x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.ellipse(tr.x + 4, tr.y + tr.r * .7, tr.r, tr.r * .4, 0, 0, 7); x.fill();        // 나무
+      x.fillStyle = tr.c; x.beginPath(); x.arc(tr.x, tr.y, tr.r, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.arc(tr.x - tr.r * .3, tr.y - tr.r * .3, tr.r * .5, 0, 7); x.fill(); }
+    if (mat) { drop = Math.min(1, drop + .12); const s = .4 + .6 * drop, k = 1 - drop;                                              // 돗자리 + 숲 요정
+      x.save(); x.translate(mat.x, mat.y - k * 30); x.rotate(-.15); x.scale(s, s);
+      x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(-24, -12, 52, 30);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { x.fillStyle = (r + c) % 2 ? '#ff6b6b' : '#fff4e6'; x.fillRect(-26 + c * 8.7, -16 + r * 7.5, 8.7, 7.5); }
+      x.restore();
+      if (drop >= 1) { const hop = Math.abs(Math.sin(t * .008)) * 4; x.fillStyle = '#8fd67a'; x.beginPath(); x.arc(mat.x, mat.y - 12 - hop, 10, 0, 7); x.fill();
+        x.fillStyle = '#1d2b1a'; x.beginPath(); x.arc(mat.x - 3.5, mat.y - 14 - hop, 1.6, 0, 7); x.arc(mat.x + 3.5, mat.y - 14 - hop, 1.6, 0, 7); x.fill();
+        x.fillStyle = '#7cc864'; x.beginPath(); x.ellipse(mat.x + 3, mat.y - 24 - hop, 5, 2.4, -.6, 0, 7); x.fill(); }
+    }
     raf = requestAnimationFrame(draw);
   }
-  raf = requestAnimationFrame(draw); cleanup = () => cancelAnimationFrame(raf);
-  hint.textContent = '빛나는 점에 손가락을 올려요';
-  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), sx: e.clientX, sy: e.clientY }; };
-  cv.onpointerdown = e => {
-    if (done) return; const p = pos(e);
-    if (!started) { if (Math.hypot(p.x - P[0].x, p.y - P[0].y) > 40) { hint.textContent = '빛나는 점에서 시작해요'; return; } started = true; }
-    down = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    samples.push(p); hint.textContent = '좋아요, 천천히 끝까지';
+  raf = requestAnimationFrame(draw);
+  cleanup = () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+  box.onpointerdown = e => {
+    const r = box.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, z = zoneAt(px, py);
+    sm.textContent = LABEL[z];
+    if (z === 'water') { tone(400, { type: 'triangle', vol: .08 }); return; }
+    mat = { x: px, y: py }; drop = 0; tone(520, { glide: 1.3, vol: .12 }); buzz(8);
+    const dmin = Math.min(...people.map(p => Math.hypot(p.x - px, p.y - py)));
+    const nearCrowd = people.filter(p => Math.hypot(p.x - px, p.y - py) < W * .2).length;
+    const OPEN = { crowd: .4, lawn: .9, edge: -.2, forest: -.9, shore: .3 };
+    S.seat = { zone: z, nearestPx: Math.round(dmin), nearestRel: +(dmin / W).toFixed(3), nearCount: nearCrowd,
+               social: +clamp(.9 - 2.2 * clamp(dmin / (W * .45)) + nearCrowd * .04, -1, 1).toFixed(2), open: OPEN[z] };
+    clearTimeout(timer); timer = setTimeout(() => { burst(r.left + px, r.top + py, { n: 16 }); chime(700); next(); }, 1300);
   };
-  let lastSpark = 0;
-  cv.onpointermove = e => {
-    if (!down || done) return;
-    const evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
-    for (const ev of evs) { const p = pos(ev); samples.push(p);
-      const [i, dd] = near(p.x, p.y, Math.max(0, prog - 20), Math.min(N - 1, prog + 50)); if (dd < 60 && i > prog) prog = i; }
-    const p = samples[samples.length - 1];
-    if (p.t - lastSpark > 40) { lastSpark = p.t; burst(p.sx, p.sy, { n: 3, speed: 1.2, life: 28, size: 2.4, grav: -.02 }); }
-    if (prog >= N - 3) finish();
-  };
-  cv.onpointerup = cv.onpointercancel = () => { if (down && !done) { lifts++; hint.textContent = '멈춘 곳에서 이어 그려요'; } down = false; };
-  function finish() {
-    done = true; down = false;
-    const ds = samples.map(p => near(p.x, p.y)[1]), trem = [];
-    for (let i = 2; i < ds.length - 2; i++) trem.push(Math.abs(ds[i] - (ds[i - 2] + ds[i - 1] + ds[i] + ds[i + 1] + ds[i + 2]) / 5));
-    let pauses = 0, anc = samples[0];
-    for (const p of samples) if (Math.hypot(p.x - anc.x, p.y - anc.y) > 6) { if (p.t - anc.t > 400) pauses++; anc = p; }
-    let len = 0; for (let i = 1; i < samples.length; i++) len += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
-    const ms = samples[samples.length - 1].t - samples[0].t;
-    S.trace = { devNorm: +(mean(ds) / HALF).toFixed(3), tremor: +(mean(trem) || 0).toFixed(2), pauses, lifts, seconds: +(ms / 1000).toFixed(1), speed: Math.round(len / (ms / 1000)), n: samples.length };
-    const r = cv.getBoundingClientRect(), e = P[N - 1];
-    burst(r.left + e.x, r.top + e.y, { n: 30, colors: ['#8fd694', '#c4e17f', '#ffe98a'] });
-    chord(); buzz(15); hint.textContent = '🌳 도착!';
-    setTimeout(next, 800);
-  }
+}
+
+/* ── ⑤ 끝맺음: 산책 끝나고 어디로? (+ 보너스 맥박) ── */
+function stepEnding() {
+  setSky('bonus');
+  stage.innerHTML = `
+    <p class="eyebrow">거의 다 왔어요 ✓</p>
+    <h1>산책이 끝나면?</h1>
+    <p class="sub">나가는 출구와 마지막 들를 곳을 정해 드려요.</p>
+    <div class="ends"><button data-e="home"><span>🏠</span>바로 집으로</button><button data-e="cafe"><span>☕</span>카페·디저트</button><button data-e="meal"><span>🍜</span>밥 먹으러</button></div>
+    <button class="link" id="bPulse">💓 보너스 · 엄지로 맥박 30초 재고 결과 보기</button>`;
+  document.querySelectorAll('.ends button').forEach(b => b.onclick = () => { S.ending = b.dataset.e; chime(800); next(); });
+  $('#bPulse').onclick = () => { S.ending = S.ending || null; startPulse(); };
 }
 
 /* ── ③ 반딧불: 단순 반응 속도(첫 번은 연습) ── */
 function stepFirefly() {
-  const TRIALS = 6;
+  const TRIALS = 5;
   stage.innerHTML = `
     <h1>반딧불을 잡아요</h1>
     <p class="sub">불빛이 켜지는 순간 톡! 먼저 누르면 다시 해요.</p>
@@ -527,58 +674,7 @@ function stepFirefly() {
   }
 }
 
-/* ── ④ 새 노래 거꾸로: 세 판, 맞히면 길어지고 틀리면 짧아진다 ── */
-const BIRDS = [{ c: '#e9806a', f: 523.25 }, { c: '#f0c05a', f: 659.25 }, { c: '#5fb8a6', f: 783.99 }, { c: '#7c9be0', f: 987.77 }];
-function stepBirds() {
-  stage.innerHTML = `
-    <h1>새들의 노래를 거꾸로</h1>
-    <p class="sub">새들이 노래한 순서를 <b>마지막 새부터</b> 눌러요. 세 판이면 끝나요.</p>
-    <div class="branch"><div class="birds" id="birds">${BIRDS.map((b, i) => `<button class="bird" data-i="${i}" style="--c:${b.c}" disabled aria-label="새 ${i + 1}"><span class="b"></span><span class="w"></span><span class="e"></span><span class="k"></span><span class="f"></span></button>`).join('')}</div></div>
-    <div class="msg" id="bm">소리를 켜고 아래 버튼을 눌러요</div>
-    <div style="margin-top:12px"><button class="btn ghost" id="bs">🎵 노래 듣기</button></div>`;
-  const btns = [...document.querySelectorAll('.bird')], bm = $('#bm'), box = $('#birds');
-  let round = 0, len = 3, best = 0, seq = [], input = [], state = 'idle'; const timers = [], rounds = [];
-  cleanup = () => timers.forEach(clearTimeout);
-  const sing = (i, ms = 420) => { const b = btns[i]; b.classList.remove('sing'); void b.offsetWidth; b.classList.add('sing'); tone(BIRDS[i].f);
-    const n = document.createElement('span'); n.className = 'note'; n.textContent = Math.random() < .5 ? '♪' : '♫'; b.appendChild(n); timers.push(setTimeout(() => n.remove(), 1000)); };
-  function play() {
-    state = 'play'; input = []; btns.forEach(b => b.disabled = true);
-    seq = []; while (seq.length < len) { const k = Math.floor(Math.random() * 4); if (k !== seq[seq.length - 1]) seq.push(k); }
-    bm.textContent = `${round + 1}판 · 잘 들어요 (${len}마리)`;
-    seq.forEach((k, j) => timers.push(setTimeout(() => sing(k), 400 + j * 650)));
-    timers.push(setTimeout(() => { state = 'input'; btns.forEach(b => b.disabled = false); bm.textContent = '이제 거꾸로 ↩'; }, 400 + len * 650));
-  }
-  $('#bs').onclick = e => { audio(); e.currentTarget.parentElement.remove(); play(); };
-  btns.forEach(b => b.onclick = () => {
-    if (state !== 'input') return; const i = +b.dataset.i; sing(i); input.push(i);
-    const want = [...seq].reverse();
-    if (input[input.length - 1] !== want[input.length - 1]) return end(false);
-    if (input.length === seq.length) end(true);
-  });
-  function end(ok) {
-    state = 'wait'; btns.forEach(b => b.disabled = true); rounds.push({ len, ok }); round++;
-    if (ok) { best = Math.max(best, len); box.classList.remove('dance'); void box.offsetWidth; box.classList.add('dance'); chord(); buzz(12); bm.textContent = '맞았어요! 🎉'; len = len === 3 ? 5 : len + 1; }
-    else { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); tone(220, { type: 'triangle', glide: .8, vol: .15 }); bm.textContent = '아깝다!'; len = Math.max(3, len - 1); }
-    if (round >= 3) {
-      S.span = { max: best || 2, rounds };
-      timers.push(setTimeout(() => { bm.textContent = `거꾸로 ${best ? best + '마리' : '3마리 미만'}까지 기억했어요`; }, 700));
-      return timers.push(setTimeout(next, 1700));
-    }
-    timers.push(setTimeout(play, 1100));
-  }
-}
-
-/* ── ⑤ 보너스: 엄지 맥박(카메라+플래시 광혈류측정) ── */
-function stepBonus() {
-  setSky('bonus');
-  stage.innerHTML = `
-    <p class="eyebrow">네 개 끝 ✓</p>
-    <h1>결과를 볼까요?</h1>
-    <p class="sub">시간이 있으면 보너스로 엄지 맥박을 재요. 앉아서 30초면 돼요.<br><span class="fine">안드로이드 크롬에서 가장 잘 되고, 아이폰은 플래시가 안 켜져 어려울 수 있어요.</span></p>
-    <div class="stack"><button class="btn" id="bRes">결과 보기</button><button class="btn ghost" id="bPulse">💓 보너스 · 엄지 맥박 30초</button></div>`;
-  $('#bRes').onclick = next;
-  $('#bPulse').onclick = startPulse;
-}
+/* ── 보너스: 엄지 맥박(카메라+플래시 광혈류측정) ── */
 function startPulse() {
   const NEED = 30;
   stage.innerHTML = `
@@ -680,69 +776,123 @@ function ppgAnalyze(buf, fs = 30) {
            beats: kept.length, quality: +quality.toFixed(2), fps: +fps.toFixed(1), snr: +snr.toFixed(2), ok };
 }
 
-/* ── 지수: 0(괜찮음) ~ 1(많이 지침) ── */
+/* ── 취향 · 컨디션 계산 ── */
+const AX = [['social', '조용히', '북적북적'], ['active', '느긋하게', '활발하게'], ['novel', '익숙한 곳', '새로운 곳'],
+            ['show', '자연 속', '구경거리'], ['open', '숨은 자리', '트인 자리'], ['sun', '그늘', '햇볕']];
+function prefs(r) {
+  const P = {};
+  for (const [k] of AX) { let num = 0, den = 0;
+    for (const c of r.cards || []) { const card = CARDS.find(q => q.id === c.id); if (!card) continue;
+      const a = card.a[k], w = c.ms < 1500 ? 1.25 : 1;   // 빨리 고른 카드는 마음이 분명한 것으로 보고 조금 더 무겁게
+      num += (c.like ? 1 : -1) * a * w; den += Math.abs(a) * w; }
+    P[k] = den ? clamp(num / den, -1, 1) : 0; }
+  if (r.seat) { P.social = clamp(.6 * P.social + .4 * r.seat.social, -1, 1); P.open = clamp(.6 * P.open + .4 * r.seat.open, -1, 1); }
+  if (r.mood) P.active = clamp(.75 * P.active + .25 * r.mood.arousal, -1, 1);
+  if (r.who === 'group') P.social = clamp(P.social + .15, -1, 1);
+  for (const k in P) P[k] = +P[k].toFixed(2);
+  return P;
+}
 function indices(r0) {
   const r = JSON.parse(JSON.stringify(r0));
-  if (r.mode === 'out') { if (r.rt && r.rt.median) r.rt.median += THR.PRACTICE_RT; if (r.span) r.span.max -= THR.PRACTICE_SPAN; }
+  if (r.mode === 'out' && r.rt && r.rt.median) r.rt.median += THR.PRACTICE_RT;
   const att = [], body = [], ten = [];
   if (r.rt && r.rt.median) att.push(clamp((r.rt.median - THR.rtGood) / THR.rtSpan + r.rt.lapses * .06));
-  if (r.span) att.push(clamp((THR.spanGood - r.span.max) / THR.spanRange));
-  if (r.trace) body.push(clamp(.5 * clamp((r.trace.devNorm - THR.devGood) / THR.devRange) + .5 * clamp((r.trace.tremor - THR.tremGood) / THR.tremRange) + .05 * r.trace.pauses));
   if (r.ppg && r.ppg.ok) { body.push(clamp((r.ppg.hr - THR.hrGood) / THR.hrRange)); if (r.ppg.rmssd != null) ten.push(clamp((THR.rmssdGood - r.ppg.rmssd) / THR.rmssdRange)); }
   if (r.mood) { const v = r.mood.valence, a = r.mood.arousal; ten.push(clamp(v < 0 ? -v * .6 + Math.max(0, a) * .6 : Math.max(0, a - .6) * .5)); }
   const f = a => a.length ? +mean(a).toFixed(2) : null;
   return { attention: f(att), body: f(body), tension: f(ten) };
 }
-const COURSES = {
-  water:  { e: '💧', name: '물가 코스', places: '호수 → 습지 → 조류관찰대', why: '물과 자연 풍경은 지친 주의력을 쉬게 해요(주의회복이론). 서울숲에서 가장 시원한 곳이기도 해요.' },
-  forest: { e: '🌲', name: '조용한 숲 코스', places: '벚나무길 → 은행나무숲 → 바람의 언덕', why: '사람이 적고 나무로 둘러싸인 길은 긴장을 낮추는 데 좋아요. 다만 은행나무숲·바람의 언덕은 큰길과 가까워 차 소리가 들릴 수 있어요.' },
-  edge:   { e: '🌤', name: '햇볕 가장자리 코스', places: '가족마당 → 거울연못 → 나비정원', why: '숲 가장자리는 트여 있으면서 기댈 곳도 있어 편안해요(조망-은신). 처진 기분엔 햇볕과 사람 기척이 도움이 돼요.' },
-  lively: { e: '🎈', name: '활기찬 코스', places: '야외무대 → 스케이트파크 → 성수동 방향', why: '기분도 좋고 힘도 남아 있어요. 사람 많은 곳을 지나 주변 가게까지 이어 걸어요.' },
+
+/* ── 서울숲 거점: internal_structure.json(10m 격자 분석)에서 가져온 값 ──
+   crowd 팀 붐빔 추정 · open/edge/deep 반경 60m 공간 성격 비율 · water 물 비율 · lst 지표면 온도 · integ 길 중심성(0~100) */
+const HUBS = [{"id": "family-lawn", "name": "가족마당", "zone": "문화예술공원", "crowd": 0.804, "open": 0.369, "edge": 0.631, "deep": 0.0, "mid": 0.0, "water": 0.0, "lst": 34.143, "integ": 67, "ndvi": 0.345}, {"id": "mirror-pond", "name": "거울연못·바닥분수", "zone": "문화예술공원", "crowd": 0.89, "open": 0.0, "edge": 0.743, "deep": 0.071, "mid": 0.142, "water": 0.044, "lst": 34.257, "integ": 64, "ndvi": 0.448}, {"id": "horse-plaza", "name": "군마상 광장", "zone": "문화예술공원", "crowd": 0.919, "open": 0.143, "edge": 0.806, "deep": 0.01, "mid": 0.041, "water": 0.0, "lst": 35.4, "integ": 40, "ndvi": 0.416}, {"id": "stage", "name": "야외무대", "zone": "문화예술공원", "crowd": 0.845, "open": 0.078, "edge": 0.548, "deep": 0.165, "mid": 0.122, "water": 0.07, "lst": 33.829, "integ": 85, "ndvi": 0.356}, {"id": "courts", "name": "체육시설(코트)", "zone": "문화예술공원", "crowd": 0.501, "open": 0.309, "edge": 0.464, "deep": 0.136, "mid": 0.091, "water": 0.0, "lst": 35.671, "integ": 39, "ndvi": 0.373}, {"id": "visitor", "name": "서울숲 방문자센터", "zone": "문화예술공원", "crowd": 0.695, "open": 0.495, "edge": 0.366, "deep": 0.0, "mid": 0.054, "water": 0.0, "lst": 36.3, "integ": 50, "ndvi": 0.336}, {"id": "forest-play", "name": "숲속놀이터", "zone": "체험학습원", "crowd": 0.552, "open": 0.0, "edge": 0.061, "deep": 0.878, "mid": 0.061, "water": 0.0, "lst": 34.3, "integ": 45, "ndvi": 0.455}, {"id": "insect", "name": "곤충식물원", "zone": "체험학습원", "crowd": 0.723, "open": 0.4, "edge": 0.345, "deep": 0.009, "mid": 0.055, "water": 0.0, "lst": 35.188, "integ": 33, "ndvi": 0.255}, {"id": "butterfly", "name": "나비정원", "zone": "체험학습원", "crowd": 0.745, "open": 0.327, "edge": 0.442, "deep": 0.0, "mid": 0.044, "water": 0.0, "lst": 35.3, "integ": 33, "ndvi": 0.279}, {"id": "deer", "name": "사슴우리(생태숲)", "zone": "자연생태숲", "crowd": 0.403, "open": 0.0, "edge": 0.092, "deep": 0.798, "mid": 0.092, "water": 0.018, "lst": 33.257, "integ": 31, "ndvi": 0.536}, {"id": "lake", "name": "서울숲호수·수변휴게실", "zone": "자연생태숲", "crowd": 0.589, "open": 0.0, "edge": 0.17, "deep": 0.312, "mid": 0.107, "water": 0.375, "lst": 33.417, "integ": 61, "ndvi": 0.47}, {"id": "wetland", "name": "습지생태원", "zone": "습지생태원", "crowd": 0.242, "open": 0.142, "edge": 0.442, "deep": 0.0, "mid": 0.035, "water": 0.381, "lst": 35.029, "integ": 9, "ndvi": 0.47}, {"id": "culture-ctr", "name": "서울숲 복합문화센터", "zone": "습지생태원", "crowd": 0.278, "open": 0.663, "edge": 0.042, "deep": 0.0, "mid": 0.0, "water": 0.0, "lst": 37.071, "integ": 0, "ndvi": 0.16}, {"id": "water-museum", "name": "수도박물관(뚝도수원지)", "zone": "공원 남동측", "crowd": 0.229, "open": 0.924, "edge": 0.0, "deep": 0.0, "mid": 0.0, "water": 0.0, "lst": 37.357, "integ": 7, "ndvi": 0.243}, {"id": "ginkgo-forest", "name": "은행나무숲", "zone": "문화예술공원", "crowd": 0.253, "open": 0.0, "edge": 0.11, "deep": 0.769, "mid": 0.099, "water": 0.022, "lst": 34.743, "integ": 81, "ndvi": 0.484}, {"id": "wind-hill", "name": "바람의 언덕", "zone": "생태숲", "crowd": 0.22, "open": 0.0, "edge": 0.0, "deep": 0.963, "mid": 0.037, "water": 0.0, "lst": 34.533, "integ": 38, "ndvi": 0.525}, {"id": "cherry-tree-path", "name": "벚나무길", "zone": "체험학습원", "crowd": 0.113, "open": 0.0, "edge": 0.241, "deep": 0.56, "mid": 0.147, "water": 0.0, "lst": 34.571, "integ": 31, "ndvi": 0.598}, {"id": "gallery-garden", "name": "갤러리정원", "zone": "체험학습원", "crowd": 0.505, "open": 0.417, "edge": 0.519, "deep": 0.0, "mid": 0.009, "water": 0.0, "lst": 36.1, "integ": 37, "ndvi": 0.366}, {"id": "skate-park", "name": "서울숲 스케이트파크", "zone": "문화예술공원", "crowd": 0.372, "open": 0.277, "edge": 0.578, "deep": 0.024, "mid": 0.12, "water": 0.0, "lst": 34.2, "integ": 39, "ndvi": 0.387}, {"id": "barrier-free-play", "name": "무장애 놀이터", "zone": "문화예술공원", "crowd": 0.429, "open": 0.0, "edge": 0.075, "deep": 0.813, "mid": 0.112, "water": 0.0, "lst": 34.443, "integ": 99, "ndvi": 0.431}, {"id": "sand-play", "name": "어린이 모래놀이터", "zone": "문화예술공원", "crowd": 0.694, "open": 0.0, "edge": 0.277, "deep": 0.562, "mid": 0.161, "water": 0.0, "lst": 33.929, "integ": 83, "ndvi": 0.519}, {"id": "kids-cafe", "name": "서울형 키즈카페 서울숲점(초록초록)", "zone": "문화예술공원", "crowd": 0.557, "open": 0.0, "edge": 0.026, "deep": 0.905, "mid": 0.069, "water": 0.0, "lst": 34.286, "integ": 93, "ndvi": 0.423}, {"id": "bird-hide", "name": "조류관찰대", "zone": "습지생태원", "crowd": 0.194, "open": 0.0, "edge": 0.477, "deep": 0.186, "mid": 0.105, "water": 0.233, "lst": 35.54, "integ": 13, "ndvi": 0.463}, {"id": "kids-forest", "name": "유아숲체험원", "zone": "습지생태원", "crowd": 0.166, "open": 0.039, "edge": 0.377, "deep": 0.39, "mid": 0.182, "water": 0.013, "lst": 35.38, "integ": 16, "ndvi": 0.512}];
+// 분석에 없는 성격은 분석가가 붙인 값(가정): show 구경거리 정도, act 몸 쓰기 정도, kids 아이 시설
+const TAG = {
+  show: { courts: .3, 'family-lawn': .25, stage: .9, insect: .7, butterfly: .6, deer: .6, 'culture-ctr': .6, 'water-museum': .5, 'skate-park': .5, 'gallery-garden': .4, visitor: .3, 'mirror-pond': .3, 'horse-plaza': .2 },
+  act: { courts: .9, 'skate-park': .9, 'wind-hill': .5, wetland: .3, 'cherry-tree-path': .2, 'family-lawn': -.4, lake: -.5, 'mirror-pond': -.3, stage: -.3, visitor: -.4, butterfly: -.3, insect: -.3 },
+  kids: { 'forest-play': 1, 'barrier-free-play': 1, 'sand-play': 1, 'kids-cafe': 1, 'kids-forest': 1, insect: .5, deer: .5, 'mirror-pond': .5 },
 };
-function recommend(r, ix) {
-  const A = ix.attention ?? 0, B = ix.body ?? 0, T = ix.tension ?? 0, why = [];
-  const v = r.mood ? r.mood.valence : 0, a = r.mood ? r.mood.arousal : 0; let k;
-  if (T >= .55) { k = 'forest'; why.push('긴장이 높아서 조용한 길을 골랐어요.'); }
-  else if (A >= .5) { k = 'water'; why.push('머리가 지쳐 보여서(반딧불·새 노래) 물가를 골랐어요.'); }
-  else if (r.mood && v < -.2 && a < 0) { k = 'edge'; why.push('마음이 흐리고 처져 있어서 햇볕 드는 가장자리를 골랐어요.'); }
-  else if (r.mood && v >= 0 && a >= 0 && A < .35 && B < .5) { k = 'lively'; why.push('기분 좋고 힘도 남아 있어서 활기찬 길을 골랐어요.'); }
-  else { k = 'edge'; why.push(r.skippedAll ? '놀이를 건너뛰어서 누구에게나 편안한 가장자리 길을 골랐어요.' : '크게 지친 곳이 없어서 누구에게나 편안한 가장자리 길을 골랐어요.'); }
-  const short = B >= .5; if (short) why.push('몸이 지쳐 보여서 짧게, 계단 없이, 쉼터를 자주 넣었어요.');
-  return { k, ...COURSES[k], min: short ? 30 : 60, cond: short ? '계단 없는 길 · 쉼터 자주' : '보통 걸음', why };
+const ZONE_ORDER = ['문화예술공원', '체험학습원', '자연생태숲', '생태숲', '습지생태원', '공원 남동측'];
+function hubAxes(h) {
+  const nature = clamp(h.ndvi * 1.6 + h.water * 1.2);
+  return {
+    social: clamp(h.crowd * 2 - 1, -1, 1),
+    active: TAG.act[h.id] ?? -.1,
+    novel: clamp((50 - h.integ) / 50, -1, 1),
+    show: TAG.show[h.id] != null ? TAG.show[h.id] * 2 - .6 : clamp(-nature, -1, 1),
+    open: clamp(h.open + .5 * h.edge - h.deep - h.mid, -1, 1),
+    sun: clamp((h.lst - 33.2) / 4.2 * 2 - 1, -1, 1),
+  };
 }
+const W_AX = { social: 1.2, active: 1, novel: .7, show: 1, open: .8, sun: .6 };
+const SAY = { social: ['사람 적음', '사람 구경'], active: ['쉬어 가기 좋음', '몸 쓰기 좋음'], novel: ['누구나 아는 명소', '덜 알려진 곳'],
+              show: ['자연 가득', '볼거리'], open: ['아늑하게 숨음', '탁 트임'], sun: ['시원한 그늘', '햇볕'] };
+function buildCourse(r, P, ix) {
+  const A = ix.attention ?? 0, T = ix.tension ?? 0, late = r.hour >= 19 || r.hour < 6;
+  const scored = HUBS.map(h => {
+    const ax = hubAxes(h); let s = 0; const why = [];
+    for (const [k] of AX) { const c = P[k] * ax[k] * W_AX[k]; s += c; if (c > .22) why.push([c, SAY[k][ax[k] > 0 ? 1 : 0]]); }
+    const kid = TAG.kids[h.id] || 0;
+    if (r.who === 'kids') { s += kid * 1.3; if (kid >= 1) why.push([1, '아이 놀이']); }
+    else if (kid >= 1) s -= (r.who === 'solo' ? 1.4 : P.social < 0 ? .9 : .4);
+    if (A > .3) { const c = A * (h.water * 2.2 + (h.ndvi - .4) * 2); s += c; if (c > .25) why.push([c, h.water > .15 ? '물가에서 머리 식히기' : '초록 속에서 머리 식히기']); }
+    if (T > .3) s -= T * h.crowd;
+    if (late && r.who === 'solo' && h.deep > .5) s -= 3;            // 밤에 혼자면 깊은 숲은 빼기
+    return { h, s, why: why.sort((a, b) => b[0] - a[0]).slice(0, 2).map(w => w[1]) };
+  }).sort((a, b) => b.s - a.s);
+  const n = A >= .5 ? 3 : (P.active > .35 ? 5 : 4);
+  const pick = scored.slice(0, n).sort((a, b) => ZONE_ORDER.indexOf(a.h.zone) - ZONE_ORDER.indexOf(b.h.zone));
+  return { stops: pick, minutes: n * 15 + (P.active > .35 ? 10 : 0), late };
+}
+function persona(P) {
+  const quiet = P.social < 0, act = P.active > 0;
+  let [name, em, line] = quiet ? (act ? ['고독한 탐험가', '🧭', '사람 적은 길을 씩씩하게 걷고 싶은 날'] : ['숲속 몽상가', '🍃', '조용한 곳에서 천천히 쉬고 싶은 날'])
+                               : (act ? ['활기찬 구경꾼', '🎈', '사람 구경하며 신나게 돌아다니고 싶은 날'] : ['햇살 피크닉러', '🧺', '사람들 사이에서 느긋하게 볕 쬐고 싶은 날']);
+  const pre = P.novel > .35 ? '새 길 찾는 ' : P.open < -.35 ? '숨은 자리 좋아하는 ' : P.show > .35 ? '볼거리 좋아하는 ' : P.sun > .4 ? '햇볕 좋아하는 ' : P.sun < -.4 ? '그늘 좋아하는 ' : '';
+  return { name: pre + name, em, line };
+}
+const moodName = m => !m ? '안 골랐어요' : (Math.abs(m.valence) < .2 && Math.abs(m.arousal) < .2) ? '그냥 그런 날'
+  : m.valence < 0 ? (m.arousal >= 0 ? '조금 예민한 날' : '지치고 흐린 날') : (m.arousal >= 0 ? '기분 좋고 힘찬 날' : '느긋하고 따뜻한 날');
 
 /* ── 결과 ── */
 function showResult() {
   setSky('result'); hd.classList.add('hide'); stage.classList.add('scroll');
   if (!S.skippedAll) saveRec(S);
-  const ix = indices(S), rec = recommend(S, ix), all = loadAll();
+  const P = prefs(S), ix = indices(S), per = persona(P), course = buildCourse(S, P, ix), all = loadAll();
   const word = v => v < .3 ? '괜찮아요' : v < .6 ? '조금 지침' : '많이 지침';
-  const bar = (label, v) => `<div class="row"><span style="text-align:left;color:var(--ink);font-size:14px">${label}</span><div class="meter"><i data-w="${v == null ? 0 : Math.max(4, v * 100)}"></i></div><span>${v == null ? '안 쟀어요' : word(v)}</span></div>`;
+  const axes = AX.map(([k, lo, hi]) => `<div class="axis2"><span class="${P[k] < -.15 ? 'hi' : ''}">${lo}</span><div class="tr"><i class="dot" data-l="${50 + P[k] * 46}"></i></div><span class="${P[k] > .15 ? 'hi' : ''}">${hi}</span></div>`).join('');
+  const stops = course.stops.map(s => `<li><div><b>${s.h.name}</b><small>${s.why.length ? s.why.join(' · ') : '가는 길에 들르기 좋음'}</small></div></li>`).join('');
+  const exit = S.ending === 'home' || !S.ending ? '🏠 마지막 거점에서 가까운 출구로 나가요.'
+    : `${S.ending === 'cafe' ? '☕' : '🍜'} 마지막엔 성수동 쪽으로 나가 ${S.ending === 'cafe' ? '카페' : '식당'} 골목으로 이어요${P.social < -.3 ? ' (큰길보다 한 블록 안쪽 조용한 가게 추천)' : ''}.`;
   let cmp = '';
-  if (S.mode === 'out' && all.in) {
-    const a = indices(all.in), b = ix;
+  if (S.mode === 'out' && all.in) { const a = indices(all.in), b = ix;
     const line = (lab, p, q) => p == null || q == null ? '' : `<div class="row"><span style="text-align:left;color:var(--ink)">${lab}</span><span style="text-align:left">${p.toFixed(2)} → ${q.toFixed(2)}</span><span>${q < p - .05 ? '🌿 회복' : q > p + .05 ? '더 지침' : '비슷해요'}</span></div>`;
-    cmp = `<div class="panel"><b>들어올 때와 비교</b>${line('머리', a.attention, b.attention)}${line('몸', a.body, b.body)}${line('긴장', a.tension, b.tension)}
-      <p class="fine" style="margin:8px 0 0">두 번째라 익숙해진 몫(반응 ${THR.PRACTICE_RT}ms, 기억 ${THR.PRACTICE_SPAN}마리)을 빼고 계산했어요. 이 값도 가정값이에요.</p></div>`;
-  }
-  const raw = [['마음(좋음 −1~1)', S.mood?.valence], ['에너지(−1~1)', S.mood?.arousal], ['길 벗어남(반폭 대비)', S.trace?.devNorm], ['손 떨림(px)', S.trace?.tremor],
-    ['멈칫 · 손 뗌', S.trace ? `${S.trace.pauses} · ${S.trace.lifts}` : null], ['반응 속도 중앙값(ms)', S.rt?.median], ['놓침 / 먼저 누름', S.rt ? `${S.rt.lapses} / ${S.rt.falseStarts}` : null],
-    ['거꾸로 기억(마리)', S.span?.max], ['심박(회/분)', S.ppg ? (S.ppg.ok ? S.ppg.hr : '신호 약함') : null], ['심박 변이도(ms)', S.ppg?.ok ? (S.ppg.rmssd ?? '신호 흔들림') : null]]
+    cmp = `<div class="panel"><b>들어올 때와 비교</b>${line('머리 피로', a.attention, b.attention)}${line('긴장', a.tension, b.tension)}
+      <p class="fine" style="margin:8px 0 0">두 번째라 익숙해진 몫(반응 ${THR.PRACTICE_RT}ms)을 빼고 계산했어요. 가정값이에요.</p></div>`; }
+  const liked = (S.cards || []).filter(c => c.like).map(c => CARDS.find(q => q.id === c.id)?.t).filter(Boolean);
+  const raw = [['누구랑', (WHO.find(w => w[0] === S.who) || [])[2]], ['마음 날씨', moodName(S.mood)], ['좋아한 카드', liked.join(', ') || '없음'],
+    ['돗자리 자리', S.seat ? `${S.seat.zone} · 가장 가까운 사람 ${S.seat.nearestPx}px` : null], ['반응 속도 중앙값(ms)', S.rt?.median],
+    ['심박(회/분)', S.ppg ? (S.ppg.ok ? S.ppg.hr : '신호 약함') : null], ['심박 변이도(ms)', S.ppg?.ok ? (S.ppg.rmssd ?? '신호 흔들림') : null], ['끝나고', S.ending]]
     .map(([k, v]) => `<tr><td>${k}</td><td>${v ?? '–'}</td></tr>`).join('');
   stage.innerHTML = `
     ${cmp}
-    <div class="ticket"><p class="eyebrow" style="margin:0 0 8px">${S.mode === 'out' ? '다음에 걷는다면' : '오늘의 숲길'}</p>
-      <div class="em">${rec.e}</div><h2>${rec.name}</h2><div class="places">${rec.places}</div>
-      <div class="tags"><span class="tag">⏱ ${rec.min}분</span><span class="tag">👣 ${rec.cond}</span></div></div>
-    <div class="panel"><b>지금 컨디션</b>${bar('머리', ix.attention)}${bar('몸', ix.body)}${bar('긴장', ix.tension)}</div>
-    <div class="panel"><b>왜 이 길인가요?</b><ul class="why">${rec.why.map(w => `<li>${w}</li>`).join('')}<li>${COURSES[rec.k].why}</li></ul>
-      <details><summary>잰 값 자세히</summary><table>${raw}</table><p class="fine" style="margin:8px 0 0">시험판이라 기준값은 모두 가정값이에요. 진단이 아니에요.</p></details></div>
+    <div class="persona"><p class="eyebrow" style="margin:0 0 8px">오늘 나의 산책 성향</p><div class="em">${per.em}</div><h2>${per.name}</h2><p>${per.line}</p></div>
+    <div class="panel"><b>취향 지도</b>${axes}</div>
+    <div class="panel"><b>오늘의 서울숲 길 · 약 ${course.minutes}분</b><ol class="course">${stops}</ol>
+      <div class="exit">${exit}</div>
+      ${course.late && S.who === 'solo' ? '<p class="fine" style="margin:8px 0 0">🌙 해가 진 뒤 혼자라서 깊은 숲은 빼고 밝은 길 위주로 골랐어요.</p>' : ''}</div>
+    <div class="panel"><b>오늘 컨디션</b>
+      <div class="row"><span style="text-align:left;color:var(--ink)">마음</span><span style="text-align:left;color:var(--ink)">${moodName(S.mood)}</span><span></span></div>
+      <div class="row"><span style="text-align:left;color:var(--ink)">머리 피로</span><div class="meter"><i data-w="${ix.attention == null ? 0 : Math.max(4, ix.attention * 100)}"></i></div><span>${ix.attention == null ? '안 쟀어요' : word(ix.attention)}</span></div>
+      ${ix.attention >= .5 ? '<p class="fine" style="margin:8px 0 0">머리가 지쳐 보여서 거점을 3곳으로 줄이고 물가·초록을 더 넣었어요.</p>' : ''}
+      <details><summary>잰 값 자세히</summary><table>${raw}</table>
+        <p class="fine" style="margin:8px 0 0">거점의 붐빔·공간 성격·온도·길 중심성은 서울숲 10m 격자 분석값이고, 카드와 거점의 성격 점수 일부와 기준값은 가정값이에요. 진단이 아니에요.</p></details></div>
     <div class="two"><button class="btn ghost" id="bCopy">📋 기록 복사</button><button class="btn ghost" id="bHome">↩ 처음으로</button></div>`;
-  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.meter i').forEach(i => i.style.width = i.dataset.w + '%'), 50));
+  requestAnimationFrame(() => setTimeout(() => { document.querySelectorAll('.meter i').forEach(i => i.style.width = i.dataset.w + '%'); document.querySelectorAll('.axis2 .dot').forEach(i => i.style.left = i.dataset.l + '%'); }, 60));
   leaves(46); setTimeout(chord, 250);
   $('#bHome').onclick = intro;
   $('#bCopy').onclick = async () => {
-    const txt = JSON.stringify({ record: S, indices: ix, course: rec.k }, null, 1);
+    const txt = JSON.stringify({ record: S, prefs: P, indices: ix, course: course.stops.map(s => s.h.id) }, null, 1);
     try { await navigator.clipboard.writeText(txt); $('#bCopy').textContent = '✅ 복사했어요'; }
     catch (e) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'width:100%;height:120px;margin-top:8px'; $('#bCopy').parentElement.after(ta); ta.select(); }
   };
