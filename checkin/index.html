@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>숲으로 들어가기 — 시험판</title>
+<style>
+  :root{--g:#2f6b3a;--g2:#5c9a5f;--bg:#f3f7f1;--ink:#1f2d1f;--sub:#56665a;--line:#dbe6d6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+  main{max-width:480px;margin:0 auto;min-height:100vh;padding:18px 16px 110px}
+  .prog{display:flex;gap:6px;margin:4px 0 18px}
+  .prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+  .prog i.on{background:var(--g2)} .prog i.now{background:var(--g)}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:-.3px}
+  .sub{color:var(--sub);margin:0 0 16px;line-height:1.5;font-size:15px}
+  .foot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+  .foot .in{max-width:448px;margin:0 auto;display:flex;flex-direction:column;gap:6px;align-items:center}
+  button{font:inherit;cursor:pointer}
+  .go{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;background:var(--g);color:#fff}
+  .go:disabled{background:#b9c8b6}
+  .skip{border:0;background:none;color:var(--sub);text-decoration:underline;font-size:14px;padding:4px}
+  .ghost{border:1.5px solid var(--g);background:#fff;color:var(--g);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;width:100%;margin-top:12px}
+  .note{font-size:12.5px;color:var(--sub);line-height:1.55}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+  /* 하늘 */
+  .sky{position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;touch-action:none;
+    background:linear-gradient(to bottom,rgba(255,255,255,.35),rgba(20,30,50,.45)),linear-gradient(to right,#7b8796,#ffd27a)}
+  .sky .lab{position:absolute;font-size:13px;color:#fff;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .lab.t{top:8px;left:50%;transform:translateX(-50%)} .lab.b{bottom:8px;left:50%;transform:translateX(-50%)}
+  .lab.l{left:8px;top:50%;transform:translateY(-50%) rotate(-90deg)} .lab.r{right:8px;top:50%;transform:translateY(-50%) rotate(90deg)}
+  .sky .em{position:absolute;font-size:28px} .em.a{top:12px;left:14px}.em.b{top:12px;right:14px}.em.c{bottom:12px;left:14px}.em.d{bottom:12px;right:14px}
+  .dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:4px solid var(--g);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  /* 숲길 */
+  .cv{width:100%;height:340px;display:block;background:#eaf3e4;border-radius:18px;touch-action:none}
+  .hint{text-align:center;color:var(--sub);margin-top:10px;font-size:15px;min-height:22px}
+  /* 반딧불 */
+  .night{position:relative;height:380px;border-radius:18px;background:radial-gradient(ellipse at 50% 120%,#1f3d2a,#0b1610 70%);touch-action:none;overflow:hidden;user-select:none}
+  .ff{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle,#fffbd0 0,#f8e95a 35%,rgba(248,233,90,0) 70%)}
+  .nmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cfe3c7;font-size:17px;text-align:center;padding:20px;pointer-events:none}
+  .small{color:var(--sub);text-align:center;margin-top:8px;font-size:14px}
+  /* 새 */
+  .birds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .bird{aspect-ratio:1.2;border:0;border-radius:18px;font-size:46px;color:#fff;opacity:.55;transition:transform .08s,opacity .08s}
+  .bird.on{opacity:1;transform:scale(1.06)} .bird:disabled{cursor:default}
+  .bmsg{text-align:center;margin:14px 0 0;font-size:16px;min-height:24px;font-weight:600}
+  /* 엄지 */
+  .thumb{text-align:center}
+  .leaf{font-size:90px;display:inline-block;transition:transform .05s linear;margin:10px 0}
+  .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:12px 0}
+  .bar i{display:block;height:100%;width:0;background:var(--g2)}
+  /* 결과 */
+  .res .big{font-size:44px} .res h2{margin:4px 0;font-size:22px}
+  .row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+  .row b{width:74px;flex:none} .row .m{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+  .row .m i{display:block;height:100%;background:#d98c5f} .row span{width:84px;text-align:right;color:var(--sub);flex:none}
+  ul.why{padding-left:18px;margin:8px 0;line-height:1.6;font-size:14.5px}
+  table.raw{width:100%;font-size:12.5px;border-collapse:collapse;color:var(--sub)}
+  table.raw td{padding:3px 0;border-bottom:1px solid var(--line)}
+  table.raw td:last-child{text-align:right}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ──────────────────────────────────────────────────────────────
+   숲으로 들어가기 — 시험판
+   기분(하늘) · 숲길 따라가기(손 떨림) · 반딧불(반응 속도)
+   · 새 소리 거꾸로(집중력) · 엄지 맥박(심박·심박 변이도)
+   → 컨디션 지수 3개 → 서울숲 코스 추천.
+   측정값은 이 기기의 localStorage에만 저장한다.
+   ※ 아래 THR(기준값)은 모두 가정값. 실제 기록이 쌓이면 다시 맞춰야 한다.
+   ────────────────────────────────────────────────────────────── */
+const THR = {
+  rtGood: 320, rtSpan: 260, rtLapse: 600,   // 반응 속도(ms): 320 이하면 피로 0, 580이면 1
+  spanGood: 5, spanRange: 3,                // 거꾸로 외우기: 5개면 피로 0, 2개면 1
+  devGood: .35, devRange: .9,               // 길에서 벗어난 정도(길 반폭 대비)
+  tremGood: .8, tremRange: 2.5,             // 손 떨림(px)
+  hrGood: 78, hrRange: 40,                  // 심박(회/분)
+  rmssdGood: 45, rmssdRange: 35,            // 심박 변이도 RMSSD(ms): 높을수록 편안
+  PRACTICE_RT: 15, PRACTICE_SPAN: .3,       // 두 번째 할 때 익숙해져 좋아지는 몫(가정값)
+};
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length;
+  return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const KEY = 'sfCheckin';
+let MEM = {};   // 저장소를 못 쓰는 환경(사생활 모드 등)에서는 이 창 안에서만 기억
+const loadAll = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return MEM; } };
+const saveRec = r => { const d = loadAll(); d[r.mode] = r; MEM = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
+const clearAll = () => { MEM = {}; try { localStorage.removeItem(KEY); } catch (e) {} };
+
+let S, cur = -1, cleanup = null;
+const fresh = mode => { S = { mode, at: new Date().toISOString(), mood: null, trace: null, rt: null, span: null, ppg: null }; };
+const STEPS = [stepSky, stepTrace, stepFirefly, stepBirds, stepThumb];
+
+function go(i) {
+  if (cleanup) { cleanup(); cleanup = null; }
+  cur = i;
+  if (i >= STEPS.length) return showResult();
+  STEPS[i]();
+}
+const next = () => go(cur + 1);
+
+function render(title, sub, body, btn = '다음') {
+  const dots = STEPS.map((_, k) => `<i class="${k < cur ? 'on' : k === cur ? 'now' : ''}"></i>`).join('');
+  app.innerHTML = `<div class="prog">${dots}</div><h1>${title}</h1><p class="sub">${sub}</p>${body}
+    <div class="foot"><div class="in"><button class="go" id="go" disabled>${btn}</button>
+    <button class="skip" id="skip">이 단계 건너뛰기</button></div></div>`;
+  $('#go').onclick = next;
+  $('#skip').onclick = next;
+}
+const enableGo = () => { $('#go').disabled = false; };
+
+/* ── 시작 화면 ── */
+function intro() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  const d = loadAll();
+  const hasIn = !!d.in;
+  app.innerHTML = `
+    <div style="font-size:56px;margin-top:18px">🌲</div>
+    <h1>숲으로 들어가기</h1>
+    <p class="sub">1분짜리 게임 다섯 개로 지금 컨디션을 보고,<br>나에게 맞는 서울숲 산책 코스를 골라 드려요.</p>
+    <div class="card note">
+      🌤 하늘 고르기 · 〰 숲길 따라가기 · ✨ 반딧불 잡기 · 🐦 새 소리 거꾸로 · 🍃 엄지 맥박<br><br>
+      <b>시험판이에요.</b> 진단이 아니라 코스 추천을 조금 움직이는 참고값이에요.
+      측정값은 이 폰에만 저장되고 어디로도 보내지 않아요.
+    </div>
+    <button class="ghost" id="bIn">🚪 들어갈 때 하기</button>
+    ${hasIn ? `<button class="ghost" id="bOut">👋 나갈 때 하기 <span class="note">(들어올 때와 비교)</span></button>` : ''}
+    <button class="skip" id="bNo" style="display:block;margin:14px auto">게임 없이 코스 보기</button>
+    ${(hasIn || d.out) ? `<button class="skip" id="bClr" style="display:block;margin:4px auto">저장된 기록 지우기</button>` : ''}`;
+  $('#bIn').onclick = () => { fresh('in'); go(0); };
+  if (hasIn) $('#bOut').onclick = () => { fresh('out'); go(0); };
+  $('#bNo').onclick = () => { fresh('in'); S.skippedAll = true; showResult(); };
+  const c = $('#bClr'); if (c) c.onclick = () => { if (confirm('이 폰에 저장된 측정 기록을 지울까요?')) { clearAll(); intro(); } };
+}
+
+/* ── ① 하늘 고르기: 기분(좋음↔나쁨) × 에너지(처짐↔들뜸) ── */
+function stepSky() {
+  render('오늘 하늘은 어떤가요?', '지금 기분과 가장 닮은 곳을 한 번 눌러 주세요.',
+    `<div class="sky" id="sky">
+       <span class="em a">⛈</span><span class="em b">☀️</span><span class="em c">🌫</span><span class="em d">🌅</span>
+       <span class="lab t">들뜸</span><span class="lab b">축 처짐</span>
+       <span class="lab l">기분 나쁨</span><span class="lab r">기분 좋음</span>
+       <div class="dot" id="dot" hidden></div></div>`, '이 하늘로');
+  const sky = $('#sky'), dot = $('#dot');
+  sky.onpointerdown = e => {
+    const r = sky.getBoundingClientRect();
+    const x = clamp((e.clientX - r.left) / r.width), y = clamp((e.clientY - r.top) / r.height);
+    S.mood = { valence: +(x * 2 - 1).toFixed(2), arousal: +(1 - y * 2).toFixed(2) };
+    dot.hidden = false; dot.style.left = x * 100 + '%'; dot.style.top = y * 100 + '%';
+    enableGo();
+  };
+}
+
+/* ── ② 숲길 따라가기: 벗어남 · 손 떨림 · 멈칫 ── */
+function stepTrace() {
+  render('숲길 따라가기', '🌱에서 🌳까지, 손가락으로 길 가운데를 따라가요. 빠르기보다 정확하게!',
+    `<canvas class="cv" id="cv"></canvas><div class="hint" id="hint">🌱 에 손가락을 올려 시작해요</div>`);
+  const cv = $('#cv'), hint = $('#hint');
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  // 매번 모양이 다른 굽은 길(연습 효과 줄이기)
+  const N = 300, M = 34, HALF = 18;
+  const ph = Math.random() * 6.28, fq = 1.2 + Math.random() * .5, ph2 = Math.random() * 6.28;
+  const P = [];
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1);
+    P.push({ x: M + (W - 2 * M) * u, y: H / 2 + H * .28 * Math.sin(ph + fq * 6.283 * u) * (.75 + .25 * Math.sin(ph2 + 3 * u)) });
+  }
+  const near = (x, y, a = 0, b = N - 1) => { let bi = a, bd = 1e9;
+    for (let i = a; i <= b; i++) { const d = (P[i].x - x) ** 2 + (P[i].y - y) ** 2; if (d < bd) { bd = d; bi = i; } }
+    return [bi, Math.sqrt(bd)]; };
+  let started = false, down = false, done = false, prog = 0, lifts = 0;
+  const segs = [], samples = [];
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    const path = (a, b) => { ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); for (let i = a + 1; i <= b; i++) ctx.lineTo(P[i].x, P[i].y); };
+    path(0, N - 1); ctx.strokeStyle = '#c9e2bd'; ctx.lineWidth = HALF * 2; ctx.stroke();
+    if (prog > 0) { path(0, prog); ctx.strokeStyle = '#9fcf8c'; ctx.lineWidth = HALF * 2; ctx.stroke(); }
+    path(0, N - 1); ctx.setLineDash([4, 7]); ctx.strokeStyle = '#6f9e63'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#2f6b3a'; ctx.lineWidth = 3.5;
+    for (const s of segs) { if (s.length < 2) continue; ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y); for (const p of s) ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🌱', P[0].x, P[0].y); ctx.fillText('🌳', P[N - 1].x, P[N - 1].y);
+  }
+  draw();
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
+  cv.onpointerdown = e => {
+    if (done) return;
+    const p = pos(e);
+    if (!started) {
+      if (Math.hypot(p.x - P[0].x, p.y - P[0].y) > 40) { hint.textContent = '🌱 위에서 시작해 주세요'; return; }
+      started = true;
+    }
+    down = true; cv.setPointerCapture(e.pointerId);
+    segs.push([p]); samples.push(p); hint.textContent = '좋아요, 계속 따라가요';
+  };
+  cv.onpointermove = e => {
+    if (!down || done) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of (evs.length ? evs : [e])) {
+      const p = pos(ev); segs[segs.length - 1].push(p); samples.push(p);
+      const [i, d] = near(p.x, p.y, Math.max(0, prog - 20), Math.min(N - 1, prog + 60));
+      if (d < 60 && i > prog) prog = i;
+    }
+    draw();
+    if (prog >= N - 3) finish();
+  };
+  cv.onpointerup = cv.onpointercancel = () => { if (down && !done) { lifts++; hint.textContent = '손을 뗐어요. 멈춘 곳에서 이어서 따라가요'; } down = false; };
+  function finish() {
+    done = true; down = false;
+    const ds = samples.map(p => near(p.x, p.y)[1]);
+    // 손 떨림 = 길까지 거리의 잔물결(5점 이동평균과의 차이)
+    const trem = [];
+    for (let i = 2; i < ds.length - 2; i++) trem.push(Math.abs(ds[i] - (ds[i - 2] + ds[i - 1] + ds[i] + ds[i + 1] + ds[i + 2]) / 5));
+    // 멈칫 = 0.4초 넘게 6px 안에 머문 횟수
+    let pauses = 0, anc = samples[0];
+    for (const p of samples) { if (Math.hypot(p.x - anc.x, p.y - anc.y) > 6) { if (p.t - anc.t > 400) pauses++; anc = p; } }
+    let len = 0; for (let i = 1; i < samples.length; i++) len += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
+    const ms = samples[samples.length - 1].t - samples[0].t;
+    S.trace = { devNorm: +(mean(ds) / HALF).toFixed(3), tremor: +(mean(trem) || 0).toFixed(2), pauses, lifts,
+                seconds: +(ms / 1000).toFixed(1), speed: +(len / (ms / 1000)).toFixed(0), n: samples.length };
+    hint.textContent = '🌳 도착! 잘했어요'; enableGo();
+  }
+}
+
+/* ── ③ 반딧불 잡기: 단순 반응 속도(첫 번은 연습) ── */
+function stepFirefly() {
+  const TRIALS = 8;
+  render('반딧불 잡기', '반딧불이 나타나면 최대한 빨리 톡! 먼저 누르면 다시 해요.',
+    `<div class="night" id="night"><div class="ff" id="ff" hidden></div><div class="nmsg" id="nmsg">어두운 숲을 눌러 시작</div></div>
+     <div class="small" id="cnt">0 / ${TRIALS - 1}</div>`);
+  const night = $('#night'), ff = $('#ff'), msg = $('#nmsg'), cnt = $('#cnt');
+  let state = 'idle', trial = 0, tShow = 0, t1 = null, t2 = null, falseStarts = 0, fx = 0, fy = 0;
+  const rts = [];
+  const clear = () => { clearTimeout(t1); clearTimeout(t2); };
+  cleanup = clear;
+  function schedule() {
+    state = 'wait'; ff.hidden = true;
+    t1 = setTimeout(show, 1200 + Math.random() * 1800);
+  }
+  function show() {
+    const r = night.getBoundingClientRect();
+    fx = 40 + Math.random() * (r.width - 80); fy = 40 + Math.random() * (r.height - 80);
+    ff.style.left = fx + 'px'; ff.style.top = fy + 'px'; ff.hidden = false; msg.textContent = '';
+    tShow = performance.now(); state = 'show';
+    t2 = setTimeout(() => record(null), 1500);
+  }
+  function record(rt) {
+    clearTimeout(t2); ff.hidden = true;
+    if (trial > 0) rts.push(rt);            // 첫 번째는 연습
+    trial++;
+    cnt.textContent = `${Math.max(0, trial - 1)} / ${TRIALS - 1}`;
+    msg.textContent = rt == null ? '놓쳤어요' : trial === 1 ? '연습 끝! 이제 진짜예요' : `${Math.round(rt)}ms`;
+    if (trial >= TRIALS) return finish();
+    schedule();
+  }
+  night.onpointerdown = e => {
+    if (state === 'idle') { msg.textContent = '기다려요…'; schedule(); return; }
+    if (state === 'wait') { falseStarts++; clear(); msg.textContent = '앗, 너무 빨라요. 다시!'; schedule(); return; }
+    if (state === 'show') {
+      const r = night.getBoundingClientRect();
+      if (Math.hypot(e.clientX - r.left - fx, e.clientY - r.top - fy) < 55) record(performance.now() - tShow);
+    }
+  };
+  function finish() {
+    state = 'done'; clear();
+    const ok = rts.filter(v => v != null);
+    S.rt = { median: ok.length ? Math.round(median(ok)) : null, lapses: rts.filter(v => v == null || v > THR.rtLapse).length,
+             falseStarts, all: rts.map(v => v == null ? null : Math.round(v)) };
+    msg.textContent = S.rt.median ? `보통 ${S.rt.median}ms 만에 잡았어요` : '다 놓쳤어요';
+    enableGo();
+  }
+}
+
+/* ── ④ 새 소리 거꾸로: 거꾸로 따라하기(주의 피로) ── */
+const BIRDS = [{ c: '#e07a5f', f: 523.25 }, { c: '#e9b44c', f: 659.25 }, { c: '#3d9a8b', f: 783.99 }, { c: '#4f6fa8', f: 987.77 }];
+let AC = null;
+function tone(f) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.18, t + .18);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .38);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .4);
+  } catch (e) {}
+}
+function stepBirds() {
+  const MAXLEN = 6;
+  render('새 소리 거꾸로', '새들이 노래한 순서를 <b>거꾸로</b> 눌러 주세요. 마지막에 노래한 새부터!',
+    `<div class="birds">${BIRDS.map((b, i) => `<button class="bird" data-i="${i}" style="background:${b.c}" disabled>🐦</button>`).join('')}</div>
+     <div class="bmsg" id="bmsg">▶ 시작을 누르면 새들이 노래해요 (소리를 켜 주세요)</div>
+     <button class="ghost" id="bstart">▶ 시작</button>`);
+  const btns = [...document.querySelectorAll('.bird')], bmsg = $('#bmsg');
+  let len = 3, fails = 0, best = 0, seq = [], input = [], state = 'idle', timers = [], rounds = [];
+  cleanup = () => timers.forEach(clearTimeout);
+  const flash = (i, ms = 380) => { btns[i].classList.add('on'); tone(BIRDS[i].f); timers.push(setTimeout(() => btns[i].classList.remove('on'), ms)); };
+  function play() {
+    state = 'play'; input = []; btns.forEach(b => b.disabled = true);
+    seq = []; while (seq.length < len) { const k = Math.floor(Math.random() * 4); if (k !== seq[seq.length - 1]) seq.push(k); }
+    bmsg.textContent = `잘 들어요… (${len}마리)`;
+    seq.forEach((k, j) => timers.push(setTimeout(() => flash(k, 500), 500 + j * 800)));
+    timers.push(setTimeout(() => { state = 'input'; btns.forEach(b => b.disabled = false); bmsg.textContent = '이제 거꾸로 눌러요 ↩'; }, 500 + len * 800));
+  }
+  $('#bstart').onclick = e => { e.target.remove(); tone(0.0001); play(); };
+  btns.forEach(b => b.onclick = () => {
+    if (state !== 'input') return;
+    const i = +b.dataset.i; flash(i, 200); input.push(i);
+    const want = [...seq].reverse();
+    if (input[input.length - 1] !== want[input.length - 1]) return end(false);
+    if (input.length === seq.length) end(true);
+  });
+  function end(ok) {
+    state = 'wait'; btns.forEach(b => b.disabled = true); rounds.push({ len, ok });
+    if (ok) { best = len; len++; fails = 0; bmsg.textContent = '맞았어요! 🎉'; }
+    else { fails++; bmsg.textContent = fails >= 2 ? '여기까지!' : '아쉬워요, 같은 길이로 한 번 더'; }
+    if (len > MAXLEN || fails >= 2) {
+      S.span = { max: best || 2, rounds };
+      bmsg.textContent += `  거꾸로 ${best ? best + '마리' : '3마리 미만'}까지 기억했어요`;
+      return enableGo();
+    }
+    timers.push(setTimeout(play, 1100));
+  }
+}
+
+/* ── ⑤ 엄지 맥박: 카메라+플래시 광혈류측정(PPG) ── */
+function stepThumb() {
+  const NEED = 30; // 초
+  render('엄지로 숨 고르기', `뒷면 카메라와 플래시를 엄지로 <b>살짝</b> 덮고 ${NEED}초 동안 가만히 있어요. 앉아서 하면 더 정확해요.`,
+    `<div class="thumb">
+       <div class="leaf" id="leaf">🍃</div>
+       <div class="bar"><i id="tbar"></i></div>
+       <div class="note" id="tmsg">안드로이드 크롬에서 가장 잘 돼요. 아이폰은 웹에서 플래시를 켤 수 없어 잘 안 될 수 있어요. 그럴 땐 건너뛰어도 추천은 돼요.</div>
+       <video id="vid" playsinline muted style="position:absolute;width:1px;height:1px;opacity:0"></video>
+       <button class="ghost" id="tstart">📷 측정 시작</button>
+     </div>`);
+  const leaf = $('#leaf'), bar = $('#tbar'), tmsg = $('#tmsg'), vid = $('#vid');
+  const cvs = document.createElement('canvas'); cvs.width = 40; cvs.height = 30;
+  const cx = cvs.getContext('2d', { willReadFrequently: true });
+  let stream = null, running = false, buf = [], lastCover = 0, tStart = 0, raf = 0;
+  const stop = () => { running = false; cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  cleanup = stop;
+  $('#tstart').onclick = async e => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { tmsg.textContent = '이 브라우저는 카메라를 쓸 수 없어요. 건너뛰어 주세요.'; return; }
+    e.target.disabled = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 30 } }, audio: false });
+    } catch (err) { tmsg.textContent = '카메라를 열 수 없어요(' + err.name + '). 건너뛰어 주세요.'; e.target.disabled = false; return; }
+    const track = stream.getVideoTracks()[0];
+    let torch = false;
+    try { const cap = track.getCapabilities ? track.getCapabilities() : {}; if (cap.torch) { await track.applyConstraints({ advanced: [{ torch: true }] }); torch = true; } } catch (err) {}
+    vid.srcObject = stream; await vid.play().catch(() => {});
+    e.target.remove();
+    tmsg.textContent = torch ? '플래시 켜짐. 엄지로 카메라와 플래시를 함께 덮어요.' : '플래시를 켤 수 없어요. 밝은 곳에서 엄지로 카메라를 덮어 보세요.';
+    S._torch = torch; running = true; tStart = performance.now(); lastCover = 0; buf = [];
+    loop();
+  };
+  function loop() {
+    if (!running) return;
+    raf = requestAnimationFrame(loop);
+    if (vid.readyState < 2) return;
+    cx.drawImage(vid, 0, 0, 40, 30);
+    const d = cx.getImageData(0, 0, 40, 30).data; let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    const n = d.length / 4; r /= n; g /= n; b /= n;
+    const now = performance.now() / 1000;
+    const covered = r > 60 && r > g * 1.6 && r > b * 1.6;
+    if (covered) {
+      if (buf.length && now - buf[buf.length - 1].t > 0.12) {} // 프레임 빠짐은 보간으로 처리
+      buf.push({ t: now, r }); lastCover = now;
+      const k = Math.max(0, buf.length - 30), win = buf.slice(k), ma = mean(win.map(s => s.r));
+      leaf.style.transform = `rotate(${clamp((ma - r) * 10, -28, 28)}deg)`;
+      const got = buf[buf.length - 1].t - buf[0].t;
+      bar.style.width = clamp(got / NEED) * 100 + '%';
+      tmsg.textContent = `가만히… ${Math.max(0, Math.ceil(NEED - got))}초`;
+      if (got >= NEED) return done();
+    } else {
+      if (buf.length && now - lastCover > 0.8) { buf = []; bar.style.width = '0%'; }
+      tmsg.textContent = '손가락이 안 보여요. 카메라를 엄지로 덮어 주세요.';
+      if (!buf.length && performance.now() - tStart > 25000) { stop(); tmsg.textContent = '손가락을 찾지 못했어요. 건너뛰어 주세요.'; }
+    }
+  }
+  function done() {
+    stop();
+    const res = ppgAnalyze(buf);
+    res.torch = !!S._torch; delete S._torch;
+    S.ppg = res;
+    tmsg.innerHTML = res.ok ? `맥박 <b>${res.hr}</b>회/분 · 심박 변이도 ${res.rmssd != null ? `<b>${res.rmssd}</b>ms` : '신호가 흔들려 계산 안 함'}`
+                            : `신호가 약해서 믿기 어려워요(맥박 ${res.beats}개만 잡힘). 이 값은 추천에 쓰지 않아요.`;
+    enableGo();
+  }
+}
+// 빨간색 평균값 → 맥박 간격 → 심박수·RMSSD
+let SNR_RMSSD = 2.5;  // 가짜 신호 시험으로 정한 값(실제 폰 기록으로 다시 맞춰야 함)
+function ppgAnalyze(buf, fs = 30) {
+  if (buf.length < 20) return { ok: false, beats: 0 };
+  const t0 = buf[0].t, T = buf[buf.length - 1].t - t0, n = Math.floor(T * fs);
+  const x = new Array(n); let j = 0;
+  for (let i = 0; i < n; i++) {               // 30Hz로 고르게 다시 뽑기(선형 보간), 피가 많을수록 빨강이 어두워지므로 부호 반전
+    const t = t0 + i / fs; while (j < buf.length - 2 && buf[j + 1].t < t) j++;
+    const a = buf[j], b = buf[j + 1], w = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
+    x[i] = -(a.r + (b.r - a.r) * clamp(w));
+  }
+  const movAvg = (s, h) => s.map((_, i) => { let su = 0, c = 0; for (let k = Math.max(0, i - h); k <= Math.min(s.length - 1, i + h); k++) { su += s[k]; c++; } return su / c; });
+  const base = movAvg(x, Math.round(fs * .5));
+  const yd = x.map((v, i) => v - base[i]);
+  const z = movAvg(movAvg(yd, 2), 1);   // 잔떨림 거르기
+  const w = Math.round(fs * .25), peaks = [], pk = [];
+  for (let i = w; i < n - w; i++) {
+    if (z[i] <= 0) continue; let isMax = true;
+    for (let k = i - w; k <= i + w; k++) if (z[k] > z[i]) { isMax = false; break; }
+    if (!isMax) continue;
+    const den = z[i - 1] - 2 * z[i] + z[i + 1], dl = den ? .5 * (z[i - 1] - z[i + 1]) / den : 0;
+    peaks.push((i + clamp(dl, -.5, .5)) / fs); pk.push(z[i]);
+  }
+  // 신호 대 잡음비: 맥박 높이 ÷ 걸러낸 잔떨림의 크기
+  const hf = Math.sqrt(mean(yd.map((v, i) => (v - z[i]) ** 2)) || 1e-9);
+  const snr = (median(pk) || 0) / hf;
+  const ibi = []; for (let i = 1; i < peaks.length; i++) ibi.push(peaks[i] - peaks[i - 1]);
+  const inRange = ibi.filter(v => v > .33 && v < 1.5), med = median(inRange);
+  if (!med) return { ok: false, beats: 0 };
+  const good = ibi.map(v => v > .33 && v < 1.5 && Math.abs(v - med) / med < .2);
+  const kept = ibi.filter((_, i) => good[i]);
+  const dif = []; for (let i = 1; i < ibi.length; i++) if (good[i] && good[i - 1]) dif.push((ibi[i] - ibi[i - 1]) ** 2);
+  const quality = ibi.length ? kept.length / ibi.length : 0, fps = buf.length / T;
+  const ok = kept.length >= 12 && quality >= .7 && fps >= 15;
+  // 심박 변이도는 잡음에 훨씬 약해서 더 엄격하게: 거의 모든 박동이 깨끗할 때만 쓴다
+  const rmssdOk = ok && quality >= .95 && dif.length >= 10 && snr >= SNR_RMSSD;
+  return { hr: Math.round(60 / median(kept)), rmssd: rmssdOk ? Math.round(Math.sqrt(mean(dif)) * 1000) : null,
+           beats: kept.length, quality: +quality.toFixed(2), fps: +fps.toFixed(1), snr: +snr.toFixed(2), ok };
+}
+
+/* ── 지수 계산: 0(괜찮음) ~ 1(많이 지침) ── */
+function indices(r0) {
+  const r = JSON.parse(JSON.stringify(r0));
+  if (r.mode === 'out') {                       // 나갈 때는 익숙해진 몫을 빼고 본다
+    if (r.rt && r.rt.median) r.rt.median += THR.PRACTICE_RT;
+    if (r.span) r.span.max -= THR.PRACTICE_SPAN;
+  }
+  const att = [], body = [], ten = [];
+  if (r.rt && r.rt.median) att.push(clamp((r.rt.median - THR.rtGood) / THR.rtSpan + r.rt.lapses * .06));
+  if (r.span) att.push(clamp((THR.spanGood - r.span.max) / THR.spanRange));
+  if (r.trace) body.push(clamp(.5 * clamp((r.trace.devNorm - THR.devGood) / THR.devRange) + .5 * clamp((r.trace.tremor - THR.tremGood) / THR.tremRange) + .05 * r.trace.pauses));
+  if (r.ppg && r.ppg.ok) {
+    body.push(clamp((r.ppg.hr - THR.hrGood) / THR.hrRange));
+    if (r.ppg.rmssd != null) ten.push(clamp((THR.rmssdGood - r.ppg.rmssd) / THR.rmssdRange));
+  }
+  if (r.mood) { const v = r.mood.valence, a = r.mood.arousal;
+    ten.push(clamp(v < 0 ? -v * .6 + Math.max(0, a) * .6 : Math.max(0, a - .6) * .5)); }
+  const f = a => a.length ? +mean(a).toFixed(2) : null;
+  return { attention: f(att), body: f(body), tension: f(ten) };
+}
+
+const COURSES = {
+  water:  { e: '💧', name: '물가 코스', places: '호수 → 습지 → 조류관찰대',
+            why: '물과 자연의 풍경은 지친 주의력을 쉬게 해요(주의회복이론). 서울숲에서 가장 시원한 곳이기도 해요.' },
+  forest: { e: '🌲', name: '조용한 숲 코스', places: '벚나무길 → 은행나무숲 → 바람의 언덕',
+            why: '사람이 적고 나무로 둘러싸인 길은 긴장을 낮추는 데 좋아요. 다만 은행나무숲·바람의 언덕은 큰길과 가까워 차 소리가 들릴 수 있어요.' },
+  edge:   { e: '🌤', name: '햇볕 가장자리 코스', places: '가족마당 → 거울연못 → 나비정원',
+            why: '숲 가장자리는 트여 있으면서 기댈 곳도 있어 편안해요(조망-은신). 처진 기분에는 햇볕과 사람 기척이 도움이 돼요.' },
+  lively: { e: '🎈', name: '활기찬 코스', places: '야외무대 → 스케이트파크 → 성수동 방향으로 나가기',
+            why: '기분도 좋고 힘도 남아 있어요. 사람 많은 곳을 지나 주변 가게까지 이어 걸어요.' },
+};
+function recommend(r, ix) {
+  const A = ix.attention ?? 0, B = ix.body ?? 0, T = ix.tension ?? 0, why = [];
+  const v = r.mood ? r.mood.valence : 0, a = r.mood ? r.mood.arousal : 0;
+  let k;
+  if (T >= .55) { k = 'forest'; why.push('긴장 지수가 높아서 조용한 길을 골랐어요.'); }
+  else if (A >= .5) { k = 'water'; why.push('머리 피로(반응 속도·거꾸로 기억)가 높아서 물가를 골랐어요.'); }
+  else if (r.mood && v < -.2 && a < 0) { k = 'edge'; why.push('기분이 처져 있어서 햇볕 드는 가장자리를 골랐어요.'); }
+  else if (r.mood && v >= 0 && a >= 0 && A < .35 && B < .5) { k = 'lively'; why.push('기분이 좋고 힘도 남아 있어서 활기찬 길을 골랐어요.'); }
+  else { k = 'edge'; why.push(r.skippedAll ? '측정을 건너뛰어서 대부분에게 편안한 가장자리 길을 골랐어요.' : '크게 지친 곳이 없어서 대부분에게 편안한 가장자리 길을 골랐어요.'); }
+  const short = B >= .5;
+  if (short) why.push('몸이 지쳐 보여서 짧게, 계단 없이, 쉼터를 자주 넣었어요.');
+  return { k, ...COURSES[k], min: short ? 30 : 60, cond: short ? '계단 없는 길 · 쉼터 150m마다' : '보통 걸음', why };
+}
+
+/* ── 결과 화면 ── */
+function showResult() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  cur = STEPS.length;
+  if (!S.skippedAll) saveRec(S);
+  const ix = indices(S), rec = recommend(S, ix);
+  const bar = (label, v, txt) => `<div class="row"><b>${label}</b><div class="m"><i style="width:${v == null ? 0 : v * 100}%"></i></div><span>${v == null ? '측정 안 함' : txt(v)}</span></div>`;
+  const word = v => v < .3 ? '괜찮아요' : v < .6 ? '조금 지침' : '많이 지침';
+  let cmp = '';
+  const all = loadAll();
+  if (S.mode === 'out' && all.in) {
+    const a = indices(all.in), b = ix;
+    const line = (lab, x, y) => x == null || y == null ? '' :
+      `<div class="row"><b>${lab}</b><span style="flex:1;text-align:left;width:auto">${x.toFixed(2)} → ${y.toFixed(2)}</span><span>${y < x - .05 ? '🌿 회복' : y > x + .05 ? '더 지침' : '비슷해요'}</span></div>`;
+    cmp = `<div class="card"><b>들어올 때와 비교</b>
+      ${line('머리 피로', a.attention, b.attention)}${line('몸 피로', a.body, b.body)}${line('긴장', a.tension, b.tension)}
+      <div class="note">나갈 때는 게임에 익숙해진 몫(반응 ${THR.PRACTICE_RT}ms, 기억 ${THR.PRACTICE_SPAN}마리)을 빼고 계산했어요. 이 값도 가정값이에요.</div></div>`;
+  }
+  const raw = [
+    ['기분(좋음 −1~1)', S.mood ? S.mood.valence : '–'], ['에너지(처짐 −1~1)', S.mood ? S.mood.arousal : '–'],
+    ['길 벗어남(반폭 대비)', S.trace ? S.trace.devNorm : '–'], ['손 떨림(px)', S.trace ? S.trace.tremor : '–'],
+    ['멈칫 · 손 뗌', S.trace ? `${S.trace.pauses} · ${S.trace.lifts}` : '–'],
+    ['반응 속도 중앙값(ms)', S.rt && S.rt.median ? S.rt.median : '–'], ['놓침·느림 / 먼저 누름', S.rt ? `${S.rt.lapses} / ${S.rt.falseStarts}` : '–'],
+    ['거꾸로 기억(마리)', S.span ? S.span.max : '–'],
+    ['심박(회/분)', S.ppg ? (S.ppg.ok ? S.ppg.hr : '신호 약함') : '–'], ['심박 변이도 RMSSD(ms)', S.ppg && S.ppg.ok ? (S.ppg.rmssd ?? '신호 흔들림') : '–'],
+  ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  app.innerHTML = `
+    ${S.mode === 'out' ? cmp : ''}
+    <div class="card res" style="text-align:center">
+      ${S.mode === 'out' ? '<div class="note">지금 상태로 한 번 더 걷는다면</div>' : ''}
+      <div class="big">${rec.e}</div><h2>${rec.name} · ${rec.min}분</h2>
+      <div style="color:var(--sub)">${rec.places}</div>
+      <div class="note" style="margin-top:6px">${rec.cond}</div>
+    </div>
+    <div class="card"><b>지금 컨디션</b>
+      ${bar('머리 피로', ix.attention, word)}${bar('몸 피로', ix.body, word)}${bar('긴장', ix.tension, word)}
+    </div>
+    <div class="card"><b>왜 이 코스인가요?</b><ul class="why">${rec.why.map(w => `<li>${w}</li>`).join('')}<li>${rec.why ? COURSES[rec.k].why : ''}</li></ul></div>
+    <div class="card"><b>측정값</b><table class="raw">${raw}</table>
+      <div class="note" style="margin-top:8px">시험판이라 기준값은 모두 가정값이에요. 진단이 아니에요.</div></div>
+    <button class="ghost" id="bCopy">📋 기록 복사(JSON)</button>
+    <button class="ghost" id="bHome">↩ 처음으로</button>`;
+  $('#bHome').onclick = intro;
+  $('#bCopy').onclick = async () => {
+    const txt = JSON.stringify({ record: S, indices: ix, course: rec.k }, null, 1);
+    try { await navigator.clipboard.writeText(txt); $('#bCopy').textContent = '✅ 복사했어요'; }
+    catch (e) { prompt('아래 내용을 복사하세요', txt); }
+  };
+  window.scrollTo(0, 0);
+}
+
+intro();
+</script>
+</body>
+</html>
