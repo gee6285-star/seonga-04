@@ -58,7 +58,8 @@
   /* 마음 날씨 */
   .pad{aspect-ratio:1;max-width:100%}
   .corner{position:absolute;font-size:13px;color:rgba(255,255,255,.8);pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-  .c1{top:12px;left:14px}.c2{top:12px;right:14px}.c3{bottom:12px;left:14px}.c4{bottom:12px;right:14px}
+  .c1{top:12px;left:14px}.c2{top:12px;right:14px}.c3{top:calc(50% + 12px);left:14px}.c4{top:calc(50% + 12px);right:14px}
+  .pad.full .c3,.pad.full .c4{top:auto;bottom:12px}
   .axis{position:absolute;font-size:11.5px;color:rgba(255,255,255,.55);pointer-events:none}
   .ax-t{top:12px;left:50%;transform:translateX(-50%)}.ax-b{bottom:12px;left:50%;transform:translateX(-50%)}
   /* 반딧불 */
@@ -288,50 +289,117 @@ function intro() {
   });
 }
 
-/* ── ① 마음 날씨: 손가락 위치에 따라 하늘이 바뀐다 ── */
+/* ── ① 마음 날씨: 네 칸의 작은 풍경 → 누르면 한 장면이 손가락 따라 변한다 ── */
+const mixHex = (h1, h2, t) => { const a = hex(h1), b = hex(h2); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], clamp(t))))})`; };
+function cloud(x, cx, cy, r, col, al) {
+  x.globalAlpha = al; x.fillStyle = col; x.beginPath();
+  x.arc(cx, cy, r, 0, 7); x.arc(cx + r * .9, cy + r * .15, r * .8, 0, 7); x.arc(cx - r * .9, cy + r * .2, r * .7, 0, 7); x.arc(cx + r * .2, cy - r * .5, r * .75, 0, 7);
+  x.fill(); x.globalAlpha = 1;
+}
+// 숲 요정: 입꼬리 = 기분, 눈 크기·통통 튀기 = 에너지
+function sprite(x, W, H, v, a, t, w1, w2, w3) {
+  const e = clamp((a + 1) / 2), R = W * .1, cx = W * .3, gy = H * .9;
+  const sp = .003 + .011 * e, amp = R * (.04 + .45 * e * e), hop = Math.abs(Math.sin(t * sp));
+  const cy = gy - R - hop * amp, sq = 1 + (1 - hop) * .08 * e;
+  x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.ellipse(cx, gy, R * (1 - hop * .3), R * .18, 0, 0, 7); x.fill();
+  x.save(); x.translate(cx, cy); x.scale(sq, 1 / sq);
+  x.strokeStyle = '#4f8a3c'; x.lineWidth = R * .09; x.lineCap = 'round';      // 새싹
+  x.beginPath(); x.moveTo(0, -R * .95); x.quadraticCurveTo(R * .05, -R * 1.25, 0, -R * 1.35); x.stroke();
+  x.fillStyle = '#7cc864'; x.save(); x.translate(0, -R * 1.33); x.rotate(-.6 + Math.sin(t * sp * .7) * .25 * e);
+  x.beginPath(); x.ellipse(R * .28, 0, R * .3, R * .14, 0, 0, 7); x.fill(); x.restore();
+  const g = x.createRadialGradient(-R * .3, -R * .4, R * .1, 0, 0, R * 1.1);     // 몸
+  g.addColorStop(0, '#d3f5b8'); g.addColorStop(1, '#79c26a'); x.fillStyle = g;
+  x.beginPath(); x.ellipse(0, 0, R, R * .95, 0, 0, 7); x.fill();
+  const ex = R * .36, ey = -R * .12;                                           // 눈
+  if (a < -.45) { x.strokeStyle = '#1d2b1a'; x.lineWidth = R * .08;
+    for (const s of [-1, 1]) { x.beginPath(); x.arc(s * ex, ey, R * .14, .15 * Math.PI, .85 * Math.PI); x.stroke(); } }
+  else { const eh = R * (.1 + .16 * e);
+    for (const s of [-1, 1]) { x.fillStyle = '#1d2b1a'; x.beginPath(); x.ellipse(s * ex, ey, R * .12, eh, 0, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(s * ex + R * .04, ey - eh * .4, R * .045, 0, 7); x.fill(); } }
+  if (w1 > .2) { x.strokeStyle = '#1d2b1a'; x.lineWidth = R * .07;                // 찌푸린 눈썹
+    for (const s of [-1, 1]) { x.beginPath(); x.moveTo(s * ex * 1.45, ey - R * .38); x.lineTo(s * ex * .55, ey - R * .26); x.stroke(); } }
+  if (v > 0) { x.fillStyle = `rgba(255,130,140,${v * .55})`; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(s * R * .6, R * .15, R * .14, R * .08, 0, 0, 7); x.fill(); } }
+  x.strokeStyle = '#1d2b1a'; x.lineWidth = R * .08; x.beginPath();               // 입
+  const my = R * .32, hw = R * (.2 + .12 * Math.abs(v));
+  x.moveTo(-hw, my); x.quadraticCurveTo(0, my + v * R * .45, hw, my); x.stroke();
+  x.restore();
+  if (a < -.45) { x.fillStyle = 'rgba(255,255,255,.75)'; x.font = `${R * .45}px sans-serif`;   // 졸려요
+    for (let i = 0; i < 3; i++) { const p = (t * .0006 + i / 3) % 1; x.globalAlpha = 1 - p; x.fillText('z', cx + R * .8 + p * R * .8, cy - R * .6 - p * R * 1.4); } x.globalAlpha = 1; }
+  if (w2 > .3) { x.fillStyle = '#fff6b0';                                         // 반짝
+    for (let i = 0; i < 4; i++) { const ang = t * .002 + i * 1.57, rr = R * 1.6, s = R * .12 * (.6 + .4 * Math.sin(t * .01 + i));
+      const px = cx + Math.cos(ang) * rr, py = cy + Math.sin(ang) * rr * .7; x.beginPath();
+      x.moveTo(px, py - s * 2); x.lineTo(px + s * .5, py); x.lineTo(px, py + s * 2); x.lineTo(px - s * .5, py); x.closePath(); x.fill(); } }
+}
+function weatherScene(x, W, H, v, a, t, st) {
+  const w1 = Math.max(0, -v) * Math.max(0, a), w2 = Math.max(0, v) * Math.max(0, a), w3 = Math.max(0, -v) * Math.max(0, -a), w4 = Math.max(0, v) * Math.max(0, -a);
+  const u = (v + 1) / 2, q = (1 - a) / 2;
+  const SKYC = { storm: ['#3a4160', '#6b6f86'], sun: ['#4fb0f0', '#bfe6ff'], fog: ['#8e979c', '#c9cfd1'], dusk: ['#5b4a8a', '#ff9f6b'] };
+  const mixC = k => [0, 1, 2].map(i => Math.round((1 - u) * (1 - q) * hex(SKYC.storm[k])[i] + u * (1 - q) * hex(SKYC.sun[k])[i] + (1 - u) * q * hex(SKYC.fog[k])[i] + u * q * hex(SKYC.dusk[k])[i]));
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${mixC(0)})`); g.addColorStop(.75, `rgb(${mixC(1)})`); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (w2 > .02) { const sx = W * .76, sy = H * .2, r = W * .085;                   // 해
+    x.save(); x.translate(sx, sy); x.rotate(t * .0004); x.fillStyle = `rgba(255,236,150,${w2 * .5})`;
+    for (let i = 0; i < 10; i++) { x.rotate(Math.PI / 5); x.beginPath(); x.moveTo(r * 1.25, -r * .18); x.lineTo(r * 1.9, 0); x.lineTo(r * 1.25, r * .18); x.fill(); }
+    x.restore(); x.globalAlpha = clamp(w2 * 1.5); x.fillStyle = '#ffe36b'; x.shadowColor = '#ffd23b'; x.shadowBlur = r; x.beginPath(); x.arc(sx, sy, r, 0, 7); x.fill(); x.shadowBlur = 0; x.globalAlpha = 1; }
+  if (w4 > .02) { const sx = W * .7, sy = H * .66, r = W * .14;                     // 노을 해
+    const sg = x.createRadialGradient(sx, sy, r * .5, sx, sy, W * .8); sg.addColorStop(0, `rgba(255,190,120,${w4 * .8})`); sg.addColorStop(1, 'rgba(255,150,110,0)');
+    x.fillStyle = sg; x.fillRect(0, 0, W, H); x.globalAlpha = clamp(w4 * 1.5); x.fillStyle = '#ffb36b'; x.beginPath(); x.arc(sx, sy, r, 0, 7); x.fill(); x.globalAlpha = 1; }
+  const cloudy = clamp(.18 + w1 * 1.6 + w3 * 1.2 - w2 * .3), ccol = mixHex('#fbfdff', '#4b506a', w1 * 2.2), drift = t * (.012 + w1 * .05);   // 구름
+  [[.18, .14, .1], [.55, .1, .12], [.86, .2, .08], [.38, .26, .07]].forEach(([fx0, fy0, fr], i) => {
+    if (i > 1 && cloudy < .5) return; const cx = ((fx0 * W + drift * (1 + i * .3)) % (W * 1.3)) - W * .15; cloud(x, cx, fy0 * H, fr * W, ccol, Math.min(.95, cloudy)); });
+  if (w1 > .22) { const ph = (t * .001) % 2.6;                                      // 번개
+    if (ph < .16) { x.strokeStyle = '#fff7c2'; x.lineWidth = W * .012; x.shadowColor = '#fff3a0'; x.shadowBlur = 18; x.beginPath();
+      const pts = [[.42, .2], [.36, .34], [.44, .36], [.37, .52]]; pts.forEach(([px, py], i) => i ? x.lineTo(px * W, py * H) : x.moveTo(px * W, py * H)); x.stroke(); x.shadowBlur = 0;
+      x.fillStyle = `rgba(255,255,255,${(.16 - ph) * 2 * w1})`; x.fillRect(0, 0, W, H); } }
+  const light = clamp(.25 + u * .45 + w2 * .3 - w1 * .25 - w3 * .1);                // 언덕과 나무
+  x.fillStyle = mixHex('#24382d', '#6fae5f', light); x.beginPath(); x.moveTo(0, H);
+  for (let i = 0; i <= 24; i++) { const px = i / 24 * W; x.lineTo(px, H * .68 + Math.sin(i / 24 * 6 + 1) * H * .035); } x.lineTo(W, H); x.fill();
+  x.fillStyle = mixHex('#183026', '#3f8a4a', light);
+  [.08, .16, .6, .68, .78, .92].forEach((px, i) => { const bx = px * W, by = H * .69 + Math.sin(px * 6 + 1) * H * .035, th = H * (.1 + (i % 2) * .04);
+    x.beginPath(); x.moveTo(bx, by - th); x.lineTo(bx - th * .32, by); x.lineTo(bx + th * .32, by); x.fill(); });
+  x.fillStyle = mixHex('#1c3024', '#88c56a', light); x.beginPath(); x.moveTo(0, H);
+  for (let i = 0; i <= 24; i++) { const px = i / 24 * W; x.lineTo(px, H * .82 + Math.sin(i / 24 * 4.4) * H * .04); } x.lineTo(W, H); x.fill();
+  if (w3 > .02) for (const f of st.fogs) { f.x += f.s; if (f.x - f.r > W) f.x = -f.r;              // 안개
+    const fg = x.createRadialGradient(f.x, f.y * H, 0, f.x, f.y * H, f.r); fg.addColorStop(0, `rgba(235,238,240,${w3 * .6})`); fg.addColorStop(1, 'rgba(235,238,240,0)');
+    x.fillStyle = fg; x.fillRect(f.x - f.r, f.y * H - f.r, f.r * 2, f.r * 2); }
+  sprite(x, W, H, v, a, t, w1, w2, w3);
+  if (w1 > .02) { x.strokeStyle = `rgba(210,222,255,${.3 + w1 * .5})`; x.lineWidth = Math.max(1, W * .004); x.beginPath();   // 비
+    const n = Math.round(st.drops.length * Math.min(1, w1 * 1.6));
+    for (let i = 0; i < n; i++) { const dr = st.drops[i]; dr.y += dr.s * (1 + w1); dr.x -= 1.5; if (dr.y > H) { dr.y = -10; dr.x = Math.random() * (W + 40); }
+      x.moveTo(dr.x, dr.y); x.lineTo(dr.x - 3, dr.y + 11); } x.stroke(); }
+}
 function stepMood() {
   stage.innerHTML = `
     <h1>지금 마음 날씨는?</h1>
-    <p class="sub">손가락을 대고 움직여서 마음과 가장 닮은 하늘을 찾아요.</p>
+    <p class="sub">네 칸 중 닮은 쪽으로 손가락을 대고 움직여 보세요. 숲 요정 표정도 따라 바뀌어요.</p>
     <div class="box pad" id="pad"><canvas id="pc"></canvas>
       <span class="corner c1">⚡ 예민해요</span><span class="corner c2">☀️ 신나요</span>
-      <span class="corner c3">🌫 지쳤어요</span><span class="corner c4">🌅 느긋해요</span>
-      <span class="axis ax-t">에너지 ↑</span><span class="axis ax-b">에너지 ↓</span></div>
-    <div class="msg" id="mm">　</div>`;
+      <span class="corner c3">🌫 지쳤어요</span><span class="corner c4">🌅 느긋해요</span></div>
+    <div class="msg" id="mm">위로 갈수록 힘이 넘치고, 오른쪽일수록 기분 좋아요</div>`;
   const pad = $('#pad'), cv = $('#pc'), mm = $('#mm'), d = devicePixelRatio || 1;
   const W = pad.clientWidth, H = pad.clientHeight; cv.width = W * d; cv.height = H * d;
   const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
-  let v = 0, a = 0, tv = 0, ta = 0, touched = false, raf = 0, done = false;
-  const drops = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 6 + Math.random() * 6 }));
-  const fogs = Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * W, y: H * (.3 + i * .12), r: 60 + Math.random() * 60, s: .2 + Math.random() * .3 }));
-  const C = { storm: [64, 72, 96], sun: [255, 196, 92], fog: [88, 98, 104], dusk: [222, 128, 104] };
+  let tv = 0, ta = 0, v = 0, a = 0, touched = false, blend = 0, raf = 0, done = false;
+  const mk = () => ({ drops: Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 6 + Math.random() * 6 })),
+                      fogs: Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * W, y: .45 + i * .08, r: W * (.18 + Math.random() * .16), s: .25 + Math.random() * .35 })) });
+  const quads = [[-.8, .8], [.8, .8], [-.8, -.8], [.8, -.8]].map(([qv, qa]) => ({ qv, qa, st: mk() })), big = mk();
   function draw(t) {
-    v = lerp(v, tv, .18); a = lerp(a, ta, .18);
-    const w1 = Math.max(0, -v) * Math.max(0, a), w2 = Math.max(0, v) * Math.max(0, a), w3 = Math.max(0, -v) * Math.max(0, -a), w4 = Math.max(0, v) * Math.max(0, -a);
-    const u = (v + 1) / 2, q = (1 - a) / 2;   // 네 모서리 색을 섞는다
-    const mix = i => (1 - u) * (1 - q) * C.storm[i] + u * (1 - q) * C.sun[i] + (1 - u) * q * C.fog[i] + u * q * C.dusk[i];
-    const col = [0, 1, 2].map(i => Math.round(mix(i)));
-    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${col})`); g.addColorStop(1, `rgb(${col.map(c => Math.round(c * .55))})`);
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    if (w2 > .02) {                     // 햇살
-      const cx = W * .8, cy = H * .18; x.save(); x.translate(cx, cy); x.rotate(t * .0003);
-      for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.fillStyle = `rgba(255,240,170,${w2 * .35})`; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, -14); x.lineTo(W, 14); x.fill(); }
-      x.restore(); x.fillStyle = `rgba(255,245,190,${w2})`; x.beginPath(); x.arc(cx, cy, 26, 0, 7); x.fill();
+    x.fillStyle = '#0f1f18'; x.fillRect(0, 0, W, H);
+    if (blend < 1) {                                   // 쉬는 화면: 네 가지 날씨를 작은 풍경으로
+      const gap = 5, s = (W / 2 - gap * 1.5) / W;
+      quads.forEach((Q, i) => { x.save(); x.translate(gap + (i % 2) * (W / 2 - gap / 2), gap + Math.floor(i / 2) * (H / 2 - gap / 2)); x.scale(s, s);
+        x.beginPath(); x.roundRect ? x.roundRect(0, 0, W, H, 34) : x.rect(0, 0, W, H); x.clip(); weatherScene(x, W, H, Q.qv, Q.qa, t + i * 900, Q.st); x.restore(); });
+      if (!touched) { const p = .5 + .5 * Math.sin(t * .005);
+        x.fillStyle = `rgba(255,255,255,${.18 + .2 * p})`; x.beginPath(); x.arc(W / 2, H / 2, 26 + 8 * p, 0, 7); x.fill();
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2, H / 2, 20, 0, 7); x.fill();
+        x.font = '22px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👆', W / 2, H / 2 + 1); }
     }
-    if (w4 > .02) {                     // 노을 해
-      const sg = x.createRadialGradient(W * .7, H * .95, 10, W * .7, H * .95, H * .7);
-      sg.addColorStop(0, `rgba(255,200,120,${w4 * .9})`); sg.addColorStop(1, 'rgba(255,160,120,0)'); x.fillStyle = sg; x.fillRect(0, 0, W, H);
+    if (touched) {
+      v = lerp(v, tv, .16); a = lerp(a, ta, .16); blend = Math.min(1, blend + .07);
+      x.save(); x.globalAlpha = blend; x.beginPath(); x.rect(0, 0, W, H); x.clip(); weatherScene(x, W, H, v, a, t, big); x.restore();
+      const px = (tv + 1) / 2 * W, py = (1 - ta) / 2 * H;
+      x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 15, 0, 7); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(px, py, 15 + 6 * Math.sin(t * .006), 0, 7); x.fill();
     }
-    if (w3 > .02) for (const f of fogs) { f.x += f.s; if (f.x - f.r > W) f.x = -f.r;
-      const fg = x.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); fg.addColorStop(0, `rgba(220,226,230,${w3 * .45})`); fg.addColorStop(1, 'rgba(220,226,230,0)'); x.fillStyle = fg; x.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); }
-    if (w1 > .02) { x.strokeStyle = `rgba(200,215,255,${.25 + w1 * .5})`; x.lineWidth = 1.4; x.beginPath();
-      const n = Math.round(drops.length * Math.min(1, w1 * 1.6));
-      for (let i = 0; i < n; i++) { const dr = drops[i]; dr.y += dr.s * (1 + w1); dr.x -= 1.5; if (dr.y > H) { dr.y = -10; dr.x = Math.random() * (W + 40); }
-        x.moveTo(dr.x, dr.y); x.lineTo(dr.x - 3, dr.y + 10); } x.stroke();
-      if (Math.random() < w1 * .012) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, 0, W, H); } }
-    if (touched) { const px = (tv + 1) / 2 * W, py = (1 - ta) / 2 * H;
-      x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 16, 0, 7); x.stroke();
-      x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.arc(px, py, 16 + 6 * Math.sin(t * .006), 0, 7); x.fill(); }
     raf = requestAnimationFrame(draw);
   }
   raf = requestAnimationFrame(draw);
@@ -339,17 +407,18 @@ function stepMood() {
   const name = () => {
     if (Math.abs(tv) < .2 && Math.abs(ta) < .2) return '그냥 그런 날';
     return tv < 0 ? (ta >= 0 ? '조금 예민한 날' : '지치고 흐린 날') : (ta >= 0 ? '기분 좋고 힘찬 날' : '느긋하고 따뜻한 날'); };
-  const at = e => { const r = pad.getBoundingClientRect(); tv = clamp((e.clientX - r.left) / r.width) * 2 - 1; ta = 1 - clamp((e.clientY - r.top) / r.height) * 2; touched = true; mm.textContent = name(); };
+  const at = e => { const r = pad.getBoundingClientRect(); tv = clamp((e.clientX - r.left) / r.width) * 2 - 1; ta = 1 - clamp((e.clientY - r.top) / r.height) * 2;
+    if (!touched) { v = tv; a = ta; pad.classList.add('full'); } touched = true; mm.textContent = name(); };
   let held = false;
   pad.onpointerdown = e => { if (done) return; held = true; try { pad.setPointerCapture(e.pointerId); } catch (_) {} at(e); };
   pad.onpointermove = e => { if (held && !done) at(e); };
-  pad.onpointerup = pad.onpointercancel = e => {
+  pad.onpointerup = pad.onpointercancel = () => {
     if (!held || done) return; held = false; done = true;
     S.mood = { valence: +tv.toFixed(2), arousal: +ta.toFixed(2) };
-    setSky(null, [tv > 0 ? '#2d4466' : '#1a2036', tv > 0 ? '#4a5a3a' : '#2a3434']);   // 고른 마음에 따라 숲 하늘도 살짝 바뀜
+    setSky(null, [tv > 0 ? '#2d4466' : '#1a2036', tv > 0 ? '#4a5a3a' : '#2a3434']);
     const r = pad.getBoundingClientRect(); burst(r.left + (tv + 1) / 2 * r.width, r.top + (1 - ta) / 2 * r.height, { n: 22 });
     chime(660); buzz(12); mm.textContent = `오늘은 「${name()}」 ✓`;
-    setTimeout(next, 900);
+    setTimeout(next, 1200);
   };
 }
 
